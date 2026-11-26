@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { Gender, Product, Size } from "@prisma/client";
 import { revalidatePath } from "next/cache";
+import { del, put } from "@vercel/blob";
 import fs from "fs";
 import path from "path";
 
@@ -17,16 +18,17 @@ const ALLOWED_IMAGE_MIMES = new Set([
   "image/avif",
 ]);
 const ALLOWED_IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp", "avif"]);
+const ALLOWED_GENDERS = new Set<string>(Object.values(Gender));
+const ALLOWED_SIZES = new Set<string>(Object.values(Size));
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 
-// Validar y sanear el slug
 const sanitizeSlug = (slug: string) => {
   return slug
     .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9 -]/g, "") // remover caracteres inválidos
-    .replace(/\s+/g, "_") // cambiar espacios por guión bajo
-    .replace(/-+/g, "_"); // cambiar guiones por guión bajo para consistencia del seed
+    .replace(/[^a-z0-9 -]/g, "")
+    .replace(/\s+/g, "_")
+    .replace(/-+/g, "_");
 };
 
 export const createUpdateProduct = async (formData: FormData) => {
@@ -47,26 +49,37 @@ export const createUpdateProduct = async (formData: FormData) => {
     };
   }
 
-  // Extraer campos del formulario
   const id = (formData.get("id") as string)?.trim() || "";
   const title = ((formData.get("title") as string) || "").trim();
   const description = ((formData.get("description") as string) || "").trim();
   const price = Number(formData.get("price"));
   const inStockRaw = Number(formData.get("inStock"));
-  const gender = formData.get("gender") as Gender;
+  const genderRaw = ((formData.get("gender") as string) || "").trim();
   const categoryId = ((formData.get("categoryId") as string) || "").trim();
 
-  // Procesar tags (se envían como string separado por comas)
+  if (!ALLOWED_GENDERS.has(genderRaw)) {
+    return {
+      ok: false,
+      message: "El género seleccionado no es válido",
+    };
+  }
+  const gender = genderRaw as Gender;
+
   const tagsString = formData.get("tags") as string;
   const tags = tagsString
     ? tagsString.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean)
     : [];
 
-  // Procesar sizes (se envían como array de checkboxes)
-  const sizes = formData.getAll("sizes") as Size[];
+  const rawSizes = formData.getAll("sizes").map((s) => String(s));
+  if (rawSizes.length === 0 || rawSizes.some((s) => !ALLOWED_SIZES.has(s))) {
+    return {
+      ok: false,
+      message: "Selecciona al menos una talla válida",
+    };
+  }
+  const sizes = rawSizes as Size[];
 
-  // Validar campos requeridos y valores numéricos válidos
-  if (!title || !description || !Number.isFinite(price) || !Number.isInteger(inStockRaw) || !gender || !categoryId) {
+  if (!title || !description || !Number.isFinite(price) || !Number.isInteger(inStockRaw) || !categoryId) {
     return {
       ok: false,
       message: "Faltan campos obligatorios o los valores numéricos no son válidos",
@@ -82,7 +95,6 @@ export const createUpdateProduct = async (formData: FormData) => {
 
   const inStock = inStockRaw;
 
-  // Crear o sanear el slug
   const slugInput = formData.get("slug") as string;
   const slug = sanitizeSlug(slugInput || title);
   if (!slug) {
@@ -92,7 +104,6 @@ export const createUpdateProduct = async (formData: FormData) => {
     };
   }
 
-  // Validar archivos subidos antes de iniciar la transacción
   const imageFiles = formData.getAll("images") as File[];
   for (const file of imageFiles) {
     if (!file || file.size === 0) continue;
@@ -129,16 +140,19 @@ export const createUpdateProduct = async (formData: FormData) => {
     let product: Product | undefined;
 
     await prisma.$transaction(async (tx) => {
-      // 1. Guardar o actualizar producto
       if (id) {
-        // Actualizar
+        const collision = await tx.product.findFirst({
+          where: { slug, NOT: { id } },
+          select: { id: true },
+        });
+        if (collision) {
+          throw new ProductValidationError("Otro producto ya utiliza ese slug. Cámbialo antes de guardar.");
+        }
         product = await tx.product.update({
           where: { id },
           data: productData,
         });
       } else {
-        // Crear
-        // Verificar si el slug ya existe
         const existingProduct = await tx.product.findUnique({
           where: { slug },
         });
@@ -152,66 +166,104 @@ export const createUpdateProduct = async (formData: FormData) => {
         });
       }
 
-      // 2. Procesar e integrar imágenes subidas localmente
+      // 2. Procesar e integrar imágenes (Vercel Blob si está configurado, luego Cloudinary o disco local)
       if (imageFiles && imageFiles.length > 0 && imageFiles.some((f) => f && f.size > 0)) {
+        const blobToken = process.env.BLOB_READ_WRITE_TOKEN?.trim();
+        const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
+        const uploadPreset = process.env.CLOUDINARY_UPLOAD_PRESET?.trim();
         const publicDir = path.join(process.cwd(), "public", "products");
-        
-        // Asegurar que la carpeta existe
-        if (!fs.existsSync(publicDir)) {
-          fs.mkdirSync(publicDir, { recursive: true });
+
+        if (!blobToken && (!cloudName || !uploadPreset)) {
+          if (!fs.existsSync(publicDir)) {
+            fs.mkdirSync(publicDir, { recursive: true });
+          }
         }
 
         for (const file of imageFiles) {
           if (!file || file.size === 0) continue;
 
-          // Generar nombre de archivo único con extensión verificada
-          const fileExtension = file.name.split(".").pop()?.toLowerCase() || "jpg";
+          const fileExtension = file.name.split(".").pop()?.toLowerCase() || "png";
           const uniqueFileName = `${slug}-${Date.now()}-${Math.random().toString(36).substring(2, 7)}.${fileExtension}`;
-          const filePath = path.join(publicDir, uniqueFileName);
+          let savedUrl = "";
 
-          // Escribir el buffer del archivo en disco
-          const buffer = Buffer.from(await file.arrayBuffer());
-          fs.writeFileSync(filePath, buffer);
+          if (blobToken) {
+            const uploaded = await put(`products/${uniqueFileName}`, file, {
+              access: "public",
+              token: blobToken,
+            });
+            savedUrl = uploaded.url;
+          } else if (cloudName && uploadPreset) {
+            const cloudBody = new FormData();
+            cloudBody.append("file", file);
+            cloudBody.append("upload_preset", uploadPreset);
+            const cloudResp = await fetch(
+              `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`,
+              { method: "POST", body: cloudBody }
+            );
+            if (!cloudResp.ok) {
+              throw new ProductValidationError("No se pudo subir la imagen al almacenamiento en la nube");
+            }
+            const cloudJson = (await cloudResp.json()) as { secure_url?: string };
+            if (!cloudJson.secure_url) {
+              throw new ProductValidationError("Respuesta inválida del almacenamiento de imágenes");
+            }
+            savedUrl = cloudJson.secure_url;
+          } else {
+            const filePath = path.join(publicDir, uniqueFileName);
+            const buffer = Buffer.from(await file.arrayBuffer());
+            fs.writeFileSync(filePath, buffer);
+            savedUrl = uniqueFileName;
+          }
 
-          // Crear registro en la BD
           await tx.productImage.create({
             data: {
-              url: uniqueFileName,
+              url: savedUrl,
               productId: product.id,
             },
           });
         }
       }
 
-      // 3. Procesar eliminación de imágenes seleccionadas (si existiera esa opción)
       const imagesToDelete = formData.getAll("imagesToDelete") as string[];
-      if (imagesToDelete && imagesToDelete.length > 0) {
+      if (imagesToDelete && imagesToDelete.length > 0 && product) {
         for (const imageIdStr of imagesToDelete) {
           const imageId = parseInt(imageIdStr);
           if (isNaN(imageId)) continue;
 
-          // Obtener la url de la imagen para borrarla del disco
           const imgRecord = await tx.productImage.findUnique({
             where: { id: imageId },
           });
 
-          if (imgRecord) {
-            const safeBaseName = path.basename(imgRecord.url);
-            const localPath = path.join(process.cwd(), "public", "products", safeBaseName);
-            if (fs.existsSync(localPath)) {
-              fs.unlinkSync(localPath);
-            }
-
-            // Borrar registro de la BD
+          if (imgRecord && imgRecord.productId === product.id) {
             await tx.productImage.delete({
               where: { id: imageId },
             });
+
+            if (imgRecord.url.includes(".public.blob.vercel-storage.com")) {
+              const otherRefs = await tx.productImage.count({
+                where: { url: imgRecord.url },
+              });
+              const blobToken = process.env.BLOB_READ_WRITE_TOKEN?.trim();
+              if (otherRefs === 0 && blobToken) {
+                await del(imgRecord.url, { token: blobToken }).catch(() => undefined);
+              }
+            } else if (!imgRecord.url.startsWith("http://") && !imgRecord.url.startsWith("https://")) {
+              const otherRefs = await tx.productImage.count({
+                where: { url: imgRecord.url },
+              });
+              if (otherRefs === 0) {
+                const safeBaseName = path.basename(imgRecord.url);
+                const localPath = path.join(process.cwd(), "public", "products", safeBaseName);
+                if (fs.existsSync(localPath)) {
+                  fs.unlinkSync(localPath);
+                }
+              }
+            }
           }
         }
       }
     });
 
-    // Revalidar caché de las rutas correspondientes
     revalidatePath("/admin/products");
     revalidatePath(`/admin/product/${slug}`);
     revalidatePath(`/product/${slug}`);

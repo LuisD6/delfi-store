@@ -1,9 +1,11 @@
 'use client';
 
-import { createUpdateProduct } from "@/actions";
+import { createUpdateProduct, deleteProduct } from "@/actions";
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { IoArrowBackOutline } from "react-icons/io5";
 
 interface Category {
   id: string;
@@ -35,7 +37,27 @@ interface Props {
   categories: Category[];
 }
 
-const sizesList = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
+import { formatSizeLabel, resolveProductImage } from "@/utils";
+
+const sizesList = [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL",
+  "XXL",
+  "XXXL",
+  "UNICA",
+  "MX_22",
+  "MX_23",
+  "MX_24",
+  "MX_25",
+  "MX_26",
+  "MX_27",
+  "MX_28",
+  "MX_29",
+  "MX_30",
+];
 
 export const ProductForm = ({ product, categories }: Props) => {
   const router = useRouter();
@@ -63,6 +85,23 @@ export const ProductForm = ({ product, categories }: Props) => {
   // Feedback
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const onDeleteProduct = async () => {
+    if (!product?.id) return;
+    setIsDeleting(true);
+    setError("");
+    const resp = await deleteProduct(product.id);
+    setIsDeleting(false);
+    if (resp.ok) {
+      router.replace("/admin/products");
+      router.refresh();
+    } else {
+      setError(resp.message || "No se pudo eliminar el producto");
+      setConfirmDelete(false);
+    }
+  };
 
   const onSizeToggle = (size: string) => {
     setSelectedSizes((prev) =>
@@ -254,13 +293,13 @@ export const ProductForm = ({ product, categories }: Props) => {
                   type="button"
                   key={size}
                   onClick={() => onSizeToggle(size)}
-                  className={`px-4 py-2 rounded-lg border text-sm font-semibold transition-all ${
+                  className={`px-3.5 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-all ${
                     active
-                      ? "bg-blue-600 border-blue-600 text-white shadow"
+                      ? "bg-neutral-950 border-neutral-950 text-white shadow"
                       : "bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100"
                   }`}
                 >
-                  {size}
+                  {formatSizeLabel(size)}
                 </button>
               );
             })}
@@ -281,11 +320,13 @@ export const ProductForm = ({ product, categories }: Props) => {
 
         {/* Subida de nuevas imágenes */}
         <div className="flex flex-col">
-          <label className="font-semibold text-gray-700 text-sm mb-1">Subir Nuevas Imágenes</label>
+          <label className="font-semibold text-gray-700 text-sm mb-1">
+            Subir Nuevas Imágenes (PNG, JPG, WEBP, AVIF · máx. 5 MB)
+          </label>
           <input
             type="file"
             multiple
-            accept="image/*"
+            accept="image/png,image/jpeg,image/webp,image/avif"
             onChange={(e) => setNewImages(e.target.files)}
             className="p-2 border border-dashed border-gray-300 rounded-lg bg-gray-50 text-sm focus:outline-none"
           />
@@ -297,9 +338,9 @@ export const ProductForm = ({ product, categories }: Props) => {
             <label className="font-semibold text-gray-700 text-sm mb-2 block">Imágenes Existentes</label>
             <div className="grid grid-cols-3 gap-4">
               {existingImages.map((img) => (
-                <div key={img.id} className="relative group rounded-lg overflow-hidden border">
+                <div key={img.id} className="relative group rounded-lg overflow-hidden border bg-neutral-50">
                   <Image
-                    src={img.url.startsWith("http") ? img.url : `/products/${img.url}`}
+                    src={resolveProductImage(img.url)}
                     alt={title}
                     width={150}
                     height={150}
@@ -307,7 +348,7 @@ export const ProductForm = ({ product, categories }: Props) => {
                       width: "100%",
                       height: "120px",
                     }}
-                    className="object-cover"
+                    className="object-contain p-1"
                   />
                   <button
                     type="button"
@@ -322,14 +363,61 @@ export const ProductForm = ({ product, categories }: Props) => {
           </div>
         )}
 
-        {/* Botón de Guardado */}
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="btn-primary w-full py-3.5 rounded-lg text-lg font-bold shadow disabled:bg-gray-400 mt-auto"
-        >
-          {isSubmitting ? "Guardando producto..." : "Guardar Producto"}
-        </button>
+        {/* Botón de Guardado y Navegación */}
+        <div className="mt-auto space-y-2.5 pt-2">
+          <button
+            type="submit"
+            disabled={isSubmitting || isDeleting}
+            className="btn-primary w-full py-3.5 rounded-full text-base font-bold shadow disabled:bg-gray-400"
+          >
+            {isSubmitting ? "Guardando producto..." : "Guardar Producto"}
+          </button>
+
+          <Link
+            href="/admin/products"
+            className="flex items-center justify-center gap-1.5 w-full py-2.5 rounded-full border border-neutral-300 text-xs sm:text-sm font-semibold text-neutral-800 hover:bg-neutral-50"
+          >
+            <IoArrowBackOutline className="w-4 h-4" />
+            Volver a productos
+          </Link>
+
+          {product?.id && (
+            confirmDelete ? (
+              <div className="rounded-xl border border-red-200 bg-red-50 p-3 space-y-2">
+                <p className="text-xs font-bold text-red-800">
+                  ¿Eliminar este producto? (Si ya tiene pedidos previos, se archivará como oculto).
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={isDeleting}
+                    onClick={onDeleteProduct}
+                    className="rounded-full bg-red-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-red-700 disabled:bg-gray-400"
+                  >
+                    {isDeleting ? "Eliminando..." : "Confirmar eliminación"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isDeleting}
+                    onClick={() => setConfirmDelete(false)}
+                    className="rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-xs font-semibold text-neutral-700"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={isSubmitting || isDeleting}
+                onClick={() => setConfirmDelete(true)}
+                className="w-full py-2.5 rounded-full border border-red-200 text-xs sm:text-sm font-semibold text-red-700 hover:bg-red-50"
+              >
+                Eliminar producto
+              </button>
+            )
+          )}
+        </div>
       </div>
     </form>
   );

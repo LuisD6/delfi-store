@@ -1,5 +1,70 @@
 # Bitácora entre herramientas
 
+## 26 de noviembre de 2026 Antigravity — Incremento 4 · Fase B (Infraestructura cloud Supabase + Vercel Blob + código listo para deploy)
+
+Se dejó lista la infraestructura gratuita ($0 MXN) en **Supabase + Vercel + Vercel Blob**, se adaptó el manejo de imágenes para la nube, se migraron los datos sin tocar la base local ni ejecutar `seed`, y se validó el build de producción.
+
+- **Recursos cloud creados (sin exponer secretos):**
+  - **Supabase Free (`delfi-store`, `us-east-1`, `ACTIVE_HEALTHY`):** Migración DDL `init_delfi_store_schema` (9 tablas + `ENABLE ROW LEVEL SECURITY` en todas), rol `"prisma"` (`BYPASSRLS`), `supabase_mcp.get_advisors` sin exposiciones abiertas. Población cloud idempotente: `16` zonas, `9` categorías, `2` usuarios, `69` productos activos y `125` imágenes.
+  - **Vercel (`delfi-store`, dominio `https://delfi-store-nine.vercel.app`) + Vercel Blob (`delfi-store-images`, `iad1`):** Subidas `125` imágenes activas (verificado `HEAD` HTTP `200`), configuradas `DATABASE_URL`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `NEXT_PUBLIC_WHATSAPP_NUMBER` y `BLOB_READ_WRITE_TOKEN` en Vercel Production/Preview.
+- **Archivos creados y actualizados en el workspace:** `package.json` / `package-lock.json` (`@vercel/blob`), `next.config.mjs` (dominio `*.public.blob.vercel-storage.com` en `remotePatterns` y CSP `img-src`), `src/actions/product/create-update-product.ts` y `src/actions/product/delete-product.ts` (soporte Vercel Blob cuando existe `BLOB_READ_WRITE_TOKEN`), `.vercelignore` (nuevo) y `.vercel/project.json` (nuevo, ignorado por `.gitignore`), además de `docs/continuidad/ESTADO.md` y `docs/continuidad/BITACORA.md`.
+- **Comandos y verificaciones ejecutadas:**
+  - `npx --yes modern-web-guidance@latest legacy-scan src` → `exit 0` (`0` hallazgos).
+  - `npm run lint` → `exit 0` (`0` warnings/errors).
+  - `npx tsc --noEmit --incremental false` → `exit 0`.
+  - `npm run build` → `exit 0` (`25` rutas).
+  - `GET http://localhost:3000/api/health` → `200 {"status":"ok","database":"connected"}` (servidor local reiniciado en limpio para pruebas mientras se publica la nube).
+  - Archivo temporal de migración en `scratch/cloud_env.json` eliminado (`CLOUD_ENV_EXISTS=False`).
+- **Pendiente inmediato (1 paso del usuario):** Autenticar el CLI local con `npx vercel login` (o crear el repo vacío `LuisD6/delfi-store` en GitHub) para subir el paquete de código (~840 KB gracias a `.vercelignore`) y completar la verificación E2E pública en `https://delfi-store-nine.vercel.app`.
+
+## 26 de noviembre de 2026 Antigravity — Incremento 5C (Entregable oficial Actividad 16 · Proyecto, 40% en DOCX y PDF)
+
+Se redactó, generó, exportó vía Microsoft Word COM y verificó visualmente página por página la **Actividad 16 (Proyecto, 40%)** en formato DOCX editable y PDF listo para entrega en Moodle.
+
+- **Archivos creados y generados:** `scripts/documentos/generar_act16.py` (nuevo), `output/unidad-05/Casarez_JoseLuis_U5_Act_16.docx` (nuevo), `output/unidad-05/Casarez_JoseLuis_U5_Act_16.pdf` (nuevo), copias en `C:\Users\casar\Downloads\Casarez_JoseLuis_U5_Act_16.docx` y `.pdf` y en la carpeta de 9.º Semestre de OneDrive (`2. Verificación y Validación (ISC-1205)` junto con `Casarez_JoseLuis_U5_Act_15.docx/.pdf`), actualización de `docs/continuidad/ESTADO.md` y `docs/continuidad/BITACORA.md`.
+- **Comandos y verificaciones ejecutadas:**
+  - `C:\Python312\python.exe scripts\documentos\generar_act16.py` → `exit 0` (portada ITSM/TecNM 5×4 editable en página 1, índice cuadrado, 3 diagramas renderizados, tablas editables `RQ-01..RQ-12` y `CP-001..CP-018`, y 7 figuras compuestas desde `docs/evidencias/inc5a`, `inc5b` y `act15`).
+  - Exportación PDF mediante COM `Word.Application` (`Fields.Update()` + `ExportAsFixedFormat(17)`) + inspección de texto y renderizado `pypdfium2` de las **17 páginas** (`page_01`..`page_17` verificadas visualmente sin desbordes ni números de índice desfasados).
+- **Procesos activos:** PostgreSQL 17 (`localhost:5433`, `task-731`) y `npm run start` (`http://localhost:3000`, `task-1119`) siguen activos para pruebas en vivo del alumno.
+- **Pendiente inmediato:** Ejecutar **Incremento 4 · Fase B** (despliegue público en GitHub + Vercel + PostgreSQL gestionado al conectar las cuentas del usuario) o continuar con los entregables de recuperación **U2–U4** según indique el alumno.
+
+## 26 de noviembre de 2026 Antigravity — Incremento 5B (Mapa Tlapa gratuito, 4 pagos, sincronización en tiempo real, retroceso, CRUD completo y catálogo 9/9)
+
+Se ejecutó y verificó de extremo a extremo el **Incremento 5B** en `04-tienda-ropa` (sin ejecutar `seed` y conservando datos previos), dejando activa la aplicación compilada en producción local (`http://localhost:3000`) sobre PostgreSQL 17 (`localhost:5433`).
+
+- **Archivos principales creados y actualizados:** `prisma/schema.prisma`, `package.json` (`leaflet`, `@types/leaflet`), `.env.template` (`NEXT_PUBLIC_WHATSAPP_NUMBER="522227584482"`), `next.config.mjs` (CSP tiles OSM/Nominatim + `geolocation=(self)`), `src/utils/product-helpers.ts`, `src/interfaces/address.interface.ts`, `src/actions/address/get-user-address.ts`, `src/actions/address/set-user-address.ts`, `src/app/(shop)/checkout/address/ui/TlapaMapPicker.tsx` (nuevo), `src/app/(shop)/checkout/address/ui/AddressForm.tsx`, `src/app/(shop)/cart/page.tsx`, `src/actions/order/place-order.ts`, `src/actions/order/confirm-sandbox-payment.ts` (nuevo), `src/actions/order/cancel-own-order.ts` (nuevo), `src/actions/order/update-order-status.ts`, `src/app/api/orders/[id]/status/route.ts` (nuevo), `src/app/(shop)/checkout/ui/PlaceOrder.tsx`, `src/app/(shop)/orders/[id]/ui/OrderLiveSync.tsx` (nuevo), `src/app/(shop)/orders/[id]/ui/OrderClientActions.tsx` (nuevo), `src/app/(shop)/orders/ui/OrdersListLiveSync.tsx` (nuevo), `src/app/(shop)/orders/[id]/ui/OrderAdminActions.tsx`, `src/app/(shop)/orders/[id]/page.tsx`, `src/app/(shop)/orders/page.tsx`, `src/app/(shop)/admin/orders/page.tsx`, `src/app/(shop)/admin/orders/ui/OrdersTable.tsx`, `src/app/(shop)/admin/layout.tsx` (nuevo), `src/actions/product/product-pagination.ts`, `src/actions/product/get-product-by-slug.ts`, `src/actions/product/create-update-product.ts`, `src/actions/product/delete-product.ts` (nuevo), `src/actions/category/category-crud.ts` (nuevo), `src/app/(shop)/admin/categories/page.tsx` (nuevo), `src/app/(shop)/admin/categories/ui/CategoriesManager.tsx` (nuevo), `src/app/(shop)/admin/products/page.tsx`, `src/app/(shop)/admin/products/ui/ProductsTable.tsx`, `src/app/(shop)/admin/product/[slug]/ui/ProductForm.tsx`, `src/app/(shop)/admin/product/[slug]/page.tsx`, `src/components/ui/sidebar/Sidebar.tsx`, `src/actions/index.ts`, 14 imágenes PNG generadas en `public/products/delfi-*.png`.
+- **Comandos y pruebas ejecutadas:**
+  - `npx prisma validate` + `npx prisma db push --skip-generate` + `npx prisma generate` + `upsert_zones_tlapa.mjs` (`16` colonias/localidades de Tlapa) + `upsert_catalog_inc5b.mjs` (**69 productos activos, 9/9 categorías en español sin categorías vacías**) → `exit 0`.
+  - `npx --yes modern-web-guidance@latest legacy-scan src` → `exit 0` (`0` hallazgos de 38 guías).
+  - `npm run lint` → `exit 0` (`✔ No ESLint warnings or errors`).
+  - `npx tsc --noEmit --incremental false` → `exit 0`.
+  - `npm run build` (`prisma generate && next build`) → `exit 0` (`25` rutas).
+  - `GET /api/health` → `200 {"status":"ok","database":"connected"}`.
+  - `verify_inc5b_sec.ts` → `VERIFY_INC5B_SEC_PASS` (cancelación concurrente doble con reposición única de stock, preservación de `paidAt` SPEI al entregar, bloqueo de fuga de inactivos sin sesión admin).
+  - `verify_inc5b.mjs` en Edge headless con **2 sesiones paralelas** (cliente móvil `390x844` + admin escritorio `1366x900`):
+    - Sincronización en tiempo real sin recarga manual (`PENDING_PAYMENT` → `PREPARING` → `DELIVERED` y confirmación `TRANSFER` SPEI).
+    - Probados los 4 métodos de pago (`CASH_ON_DELIVERY`, `TRANSFER`, `CARD_ON_DELIVERY`, `ONLINE` Sandbox), *"Mi calle no tiene nombre"*, C.P. vacío, mapa Leaflet + link Google Maps, botón WhatsApp `522227584482`, botones de retroceso y `cancelOwnOrder`.
+    - CRUD completo de categorías y productos (alta, filtrado, borrado definitivo y archivado seguro cuando tiene órdenes).
+    - Sondas de seguridad: `GET /api/orders/[id]/status` sin sesión (`401`), IDOR entre usuarios (`403`), redirección de `/admin/*` a `/` para usuario estándar.
+    - `allResponsiveOk: true` (`7/7` viewports), `unexpectedConsoleErrors: []`, `unexpectedHttpErrors: []`. Capturas en `docs/evidencias/inc5b/` (`01`–`08`).
+- **Procesos activos:** PostgreSQL 17 (`localhost:5433`, `task-731`) y `npm run start` (`http://localhost:3000`, `task-1119`) quedan activos para revisión en vivo.
+- **Pendiente inmediato (Incremento 5C):** Generar el documento académico editable **Actividad 16 (Proyecto, 40%)** en DOCX/PDF con portada oficial (`scripts/documentos/`) y las evidencias actualizadas; posteriormente Incremento 4 · Fase B (despliegue en nube al conectar GitHub/Vercel+Neon).
+
+## 26 de noviembre de 2026 Antigravity — Incremento 5A (Rediseño SHEIN minimalista, perfil editable y soporte multi-artículos)
+
+Se ejecutó el **Incremento 5A** en `04-tienda-ropa` priorizando experiencia móvil (Android/iPhone), corrección del recorte en galería de producto, edición completa de perfil/contraseña, wishlist y soporte para calzado/accesorios/cosmeticos con subida PNG/Cloudinary gratuito, sin ejecutar `seed`.
+
+- **Archivos principales creados y actualizados:** `prisma/schema.prisma`, `next.config.mjs`, `src/app/globals.css`, `src/interfaces/product.interface.ts`, `src/utils/product-helpers.ts`, `src/utils/index.ts`, `src/lib/auth.ts`, `src/actions/user/update-profile.ts` (nuevo), `src/actions/user/change-password.ts` (nuevo), `src/actions/product/create-update-product.ts`, `src/actions/product/product-pagination.ts`, `src/actions/index.ts`, `src/store/wishlist/wishlist-store.ts` (nuevo), `src/store/index.ts`, `src/components/product/slideshow/slideshow.css`, `ProductSlideshow.tsx`, `ProductMobileSlideshow.tsx`, `SizeSelector.tsx`, `src/components/products/catalog-filters/CatalogFilters.tsx` (nuevo), `ProductGrid.tsx`, `ProductGridItem.tsx`, `src/components/ui/mobile-nav/MobileBottomNav.tsx` (nuevo), `TopMenu.tsx`, `Sidebar.tsx`, `src/app/(shop)/layout.tsx`, `page.tsx`, `favorites/page.tsx` (nuevo), `product/[slug]/page.tsx`, `product/[slug]/ui/AddToCart.tsx`, `profile/page.tsx`, `profile/ui/ProfileClient.tsx` (nuevo), `admin/product/[slug]/ui/ProductForm.tsx`, `ProductsTable.tsx`, `cart/page.tsx`, `PlaceOrder.tsx`, `orders/[id]/page.tsx`.
+- **Comandos y pruebas ejecutadas:**
+  - `npx prisma db push --skip-generate` + `npx prisma generate` + `upsert_categories_inc5a.mjs` (5 nuevas categorías añadidas sin borrar datos) → `exit 0`.
+  - `npx --yes modern-web-guidance@latest legacy-scan src` → `exit 0` (`0` hallazgos).
+  - `npm run lint` → `exit 0` (`✔ No ESLint warnings or errors`).
+  - `npx tsc --noEmit --incremental false` → `exit 0`.
+  - `npm run build` (`prisma generate && next build`) → `exit 0` (`20/20` rutas).
+  - `verify_inc5a.mjs` sobre `npm run start` (`http://localhost:3000`): desktop (`1366x900`) y móvil (`390x844`), prueba de galería `/product/men_raven_lightweight_zip_up_bomber_jacket` sin recorte, wishlist en `/favorites`, edición de nombre/teléfono y cambio + restauración de contraseña en `/profile` → `exit 0` (`allResponsiveOk: true`, `consoleErrors: []`, `httpErrors: []`). Capturas en `docs/evidencias/inc5a/`.
+- **Procesos activos:** PostgreSQL 17 (`localhost:5433`, `task-731`) y `npm run start` (`http://localhost:3000`, `task-838`) quedaron activos a petición del usuario para revisión en vivo.
+- **Pendiente inmediato (Incremento 5B):** Implementar mapa interactivo 100% gratuito de Tlapa de Comonfort y localidades cercanas (pin arrastrable, GPS, casilla *"Calle sin nombre"*, C.P. opcional, referencias y enlace Google Maps), métodos de pago adaptados (`Efectivo contraentrega`, `Transferencia SPEI`, `Tarjeta débito/crédito con terminal al recibir` y modo Sandbox), y preparar luego **Actividad 16 DOCX/PDF** (Incremento 5C).
+
 ## 26 de noviembre de 2026 Antigravity — Incremento 4 (Fase A · Preparación Git y despliegue)
 
 Se preparó el repositorio Git limpio y los artefactos necesarios para desplegar **Delfi Store** en línea (Next.js + PostgreSQL gestionado) y se validó la compilación y el endpoint `/api/health`.

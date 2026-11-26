@@ -8,9 +8,17 @@ interface Props {
   orderId: string;
   status: string;
   total: number;
+  paymentMethod: string;
+  isPaid: boolean;
 }
 
-export const OrderAdminActions = ({ orderId, status, total }: Props) => {
+export const OrderAdminActions = ({
+  orderId,
+  status,
+  total,
+  paymentMethod,
+  isPaid,
+}: Props) => {
   const router = useRouter();
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
   const [showCancelForm, setShowCancelForm] = useState(false);
@@ -26,15 +34,17 @@ export const OrderAdminActions = ({ orderId, status, total }: Props) => {
 
   const handleTransition = async (
     nextStatus: "PREPARING" | "DELIVERED" | "CANCELLED",
-    reason?: string
+    reason?: string,
+    markPaid = false
   ) => {
-    setLoadingAction(nextStatus);
+    setLoadingAction(markPaid ? "CONFIRM_TRANSFER" : nextStatus);
     setFeedback(null);
 
     const resp = await updateOrderStatus({
       orderId,
       nextStatus,
       cancellationReason: reason,
+      markPaid,
     });
 
     setLoadingAction(null);
@@ -49,8 +59,8 @@ export const OrderAdminActions = ({ orderId, status, total }: Props) => {
 
   return (
     <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
-      <h3 className="text-sm font-bold uppercase tracking-wide text-slate-700 mb-3">
-        Gestión operativa contraentrega (Admin)
+      <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wide text-slate-700 mb-3">
+        Gestión operativa del pedido (Admin)
       </h3>
 
       {feedback && (
@@ -64,6 +74,19 @@ export const OrderAdminActions = ({ orderId, status, total }: Props) => {
       )}
 
       <div className="flex flex-col sm:flex-row flex-wrap gap-2">
+        {status === "PENDING_PAYMENT" && paymentMethod === "TRANSFER" && !isPaid && (
+          <button
+            type="button"
+            disabled={loadingAction !== null}
+            onClick={() => handleTransition("PREPARING", undefined, true)}
+            className="rounded-lg bg-blue-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-800 disabled:bg-gray-400 transition-colors"
+          >
+            {loadingAction === "CONFIRM_TRANSFER"
+              ? "Confirmando..."
+              : "Confirmar transferencia SPEI y preparar"}
+          </button>
+        )}
+
         {status === "PENDING_PAYMENT" && (
           <button
             type="button"
@@ -82,7 +105,9 @@ export const OrderAdminActions = ({ orderId, status, total }: Props) => {
           className="rounded-lg bg-green-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-green-800 disabled:bg-gray-400 transition-colors"
         >
           {loadingAction === "DELIVERED"
-            ? "Registrando cobro..."
+            ? "Registrando..."
+            : isPaid
+            ? "Confirmar entrega"
             : `Entregar y cobrar (${formatCurrency(total)})`}
         </button>
 

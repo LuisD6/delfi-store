@@ -12,7 +12,8 @@ import {
   IoPersonOutline, 
   IoSearchOutline, 
   IoShirtOutline, 
-  IoTicketOutline 
+  IoTicketOutline,
+  IoPricetagsOutline
 } from "react-icons/io5";
 
 import { useUIStore } from "@/store";
@@ -85,6 +86,9 @@ export const Sidebar = () => {
           <span className="text-xs text-gray-400 font-bold uppercase tracking-wider mb-1">
             Categorías
           </span>
+          <Link href="/" onClick={closeMenu} className="p-2 hover:bg-gray-100 rounded text-lg font-medium">
+            Todo el catálogo
+          </Link>
           <Link href="/category/men" onClick={closeMenu} className="p-2 hover:bg-gray-100 rounded text-lg font-medium">
             Hombres
           </Link>
@@ -93,6 +97,9 @@ export const Sidebar = () => {
           </Link>
           <Link href="/category/kid" onClick={closeMenu} className="p-2 hover:bg-gray-100 rounded text-lg font-medium">
             Niños
+          </Link>
+          <Link href="/category/unisex" onClick={closeMenu} className="p-2 hover:bg-gray-100 rounded text-lg font-medium">
+            Accesorios y Más
           </Link>
         </div>
 
@@ -164,9 +171,18 @@ export const Sidebar = () => {
             </Link>
 
             <Link
+              href="/admin/categories"
+              onClick={closeMenu}
+              className="flex items-center mt-6 p-2 hover:bg-gray-100 rounded transition-all"
+            >
+              <IoPricetagsOutline size={30} />
+              <span className="ml-3 text-xl">Categorías</span>
+            </Link>
+
+            <Link
               href="/admin/orders"
               onClick={closeMenu}
-              className="flex items-center mt-10 p-2 hover:bg-gray-100 rounded transition-all"
+              className="flex items-center mt-6 p-2 hover:bg-gray-100 rounded transition-all"
             >
               <IoTicketOutline size={30} />
               <span className="ml-3 text-xl">Todas las Ordenes</span>
@@ -175,7 +191,7 @@ export const Sidebar = () => {
             <Link
               href="/admin/users"
               onClick={closeMenu}
-              className="flex items-center mt-10 p-2 hover:bg-gray-100 rounded transition-all"
+              className="flex items-center mt-6 p-2 hover:bg-gray-100 rounded transition-all"
             >
               <IoPeopleOutline size={30} />
               <span className="ml-3 text-xl">Usuarios del sistema</span>

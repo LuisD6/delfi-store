@@ -17,10 +17,17 @@ interface OrderItemDto {
 interface PlaceOrderDto {
   orderItems: OrderItemDto[];
   address: Address;
-  paymentMethod: typeof PaymentMethod.CASH_ON_DELIVERY;
+  paymentMethod: PaymentMethod;
   expectedTotal: number;
   idempotencyKey?: string;
 }
+
+const ALLOWED_PAYMENT_METHODS = new Set<PaymentMethod>([
+  PaymentMethod.CASH_ON_DELIVERY,
+  PaymentMethod.TRANSFER,
+  PaymentMethod.CARD_ON_DELIVERY,
+  PaymentMethod.ONLINE,
+]);
 
 export const placeOrder = async (dto: PlaceOrderDto) => {
   const session = await getServerSession(authOptions);
@@ -44,11 +51,47 @@ export const placeOrder = async (dto: PlaceOrderDto) => {
   if (!Array.isArray(orderItems) || orderItems.length === 0) {
     return { ok: false, message: "El carrito está vacío" };
   }
-  if (paymentMethod !== PaymentMethod.CASH_ON_DELIVERY) {
-    return { ok: false, message: "El único método disponible es efectivo al recibir" };
+  if (!ALLOWED_PAYMENT_METHODS.has(paymentMethod)) {
+    return { ok: false, message: "El método de pago seleccionado no es válido" };
   }
   if (!Number.isFinite(expectedTotal) || typeof address?.zoneId !== "string") {
     return { ok: false, message: "Los datos del pedido no son válidos" };
+  }
+
+  const firstName = typeof address.firstName === "string" ? address.firstName.trim() : "";
+  const lastName = typeof address.lastName === "string" ? address.lastName.trim() : "";
+  const noStreetName = Boolean(address.noStreetName);
+  const rawStreet = typeof address.address === "string" ? address.address.trim() : "";
+  const street = noStreetName ? rawStreet || "Calle sin nombre" : rawStreet;
+  const address2 = typeof address.address2 === "string" ? address.address2.trim() : "";
+  const postalCode = typeof address.postalCode === "string" ? address.postalCode.trim() : "";
+  const phone = typeof address.phone === "string" ? address.phone.trim() : "";
+
+  if (!firstName || !lastName || !phone || (!noStreetName && !street)) {
+    return { ok: false, message: "Completa los datos de entrega requeridos" };
+  }
+  if (noStreetName && address2.length < 5) {
+    return { ok: false, message: "Indica referencias claras cuando tu calle no tiene nombre" };
+  }
+  if (postalCode.length > 0 && !/^\d{5}$/.test(postalCode)) {
+    return { ok: false, message: "El código postal opcional debe tener 5 dígitos" };
+  }
+
+  const hasLat = address.latitude !== undefined && address.latitude !== null;
+  const hasLng = address.longitude !== undefined && address.longitude !== null;
+  let latitude: number | null = null;
+  let longitude: number | null = null;
+  if (hasLat !== hasLng) {
+    return { ok: false, message: "Coordenadas de mapa incompletas" };
+  }
+  if (hasLat && hasLng) {
+    const lat = Number(address.latitude);
+    const lng = Number(address.longitude);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < 14 || lat > 33 || lng < -119 || lng > -86) {
+      return { ok: false, message: "Coordenadas de ubicación fuera de rango" };
+    }
+    latitude = lat;
+    longitude = lng;
   }
 
   try {
@@ -150,16 +193,18 @@ export const placeOrder = async (dto: PlaceOrderDto) => {
         },
       });
 
-      // 3. Crear la dirección asociada a la orden
       await tx.orderAddress.create({
         data: {
           orderId: order.id,
-          firstName: address.firstName,
-          lastName: address.lastName,
-          address: address.address,
-          address2: address.address2 || "",
-          postalCode: address.postalCode,
-          phone: address.phone,
+          firstName,
+          lastName,
+          address: street,
+          address2,
+          postalCode: postalCode || null,
+          noStreetName,
+          latitude,
+          longitude,
+          phone,
           zoneId: address.zoneId,
           city: "Tlapa de Comonfort",
           state: "Guerrero",

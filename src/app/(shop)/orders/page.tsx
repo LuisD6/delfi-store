@@ -3,6 +3,9 @@ import { getOrdersByUser } from "@/actions";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { IoCardOutline } from "react-icons/io5";
+import { OrdersListLiveSync } from "./ui/OrdersListLiveSync";
+
+export const dynamic = "force-dynamic";
 
 export default async function OrdersPage() {
   const resp = await getOrdersByUser();
@@ -15,6 +18,7 @@ export default async function OrdersPage() {
 
   return (
     <div className="px-4 sm:px-0">
+      <OrdersListLiveSync />
       <Title title="Mis Órdenes" subtitle="Historial de pedidos en Tlapa de Comonfort" />
 
       <div className="mb-10 overflow-x-auto">
@@ -65,7 +69,7 @@ export default async function OrdersPage() {
                       ) : order.status === "PREPARING" ? (
                         <span className="flex items-center text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full text-xs font-bold">
                           <IoCardOutline className="mr-1" />
-                          En preparación
+                          {order.isPaid ? "Pagada · En preparación" : "En preparación"}
                         </span>
                       ) : order.isPaid ? (
                         <span className="flex items-center text-green-700 bg-green-100 px-2.5 py-1 rounded-full text-xs font-bold">

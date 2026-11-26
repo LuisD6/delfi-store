@@ -36,6 +36,7 @@ export const authOptions: NextAuthOptions = {
           id: user.id,
           name: user.name,
           email: user.email,
+          phone: user.phone,
           role: user.role,
           emailVerified: user.emailVerified,
           image: user.image,
@@ -45,9 +46,18 @@ export const authOptions: NextAuthOptions = {
   ],
 
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
       if (user) {
         token.user = user;
+      }
+      if (trigger === "update" && session && token.user) {
+        const current = token.user as Record<string, unknown>;
+        const patch = session as { name?: string; phone?: string | null };
+        token.user = {
+          ...current,
+          ...(typeof patch.name === "string" ? { name: patch.name } : {}),
+          ...(patch.phone !== undefined ? { phone: patch.phone } : {}),
+        };
       }
       return token;
     },

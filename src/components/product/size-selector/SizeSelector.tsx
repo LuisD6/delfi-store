@@ -1,4 +1,5 @@
 import type { Size } from "@/interfaces";
+import { formatSizeLabel } from "@/utils";
 import clsx from "clsx";
 
 interface Props {
@@ -9,20 +10,27 @@ interface Props {
 
 export const SizeSelector = ({ selectedSize, availableSizes, onSizeChanged }: Props) => {
   return (
-    <div className="my-5">
-      <h3 className="font-bold mb-4">Tallas disponibles</h3>
+    <div className="my-4">
+      <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-600 mb-2.5">
+        Selecciona talla / presentación
+      </h3>
 
-      <div className="flex">
+      <div className="flex flex-wrap gap-2">
         {availableSizes.map((size) => (
           <button
+            type="button"
             key={size}
             onClick={() => onSizeChanged?.(size)}
-            className={clsx("mx-2 hover:underline text-lg px-2 py-1 rounded border", {
-              "bg-blue-600 text-white border-blue-600": size === selectedSize,
-              "bg-gray-100 border-gray-300": size !== selectedSize,
-            })}
+            className={clsx(
+              "min-h-[42px] min-w-[46px] px-3.5 py-2 rounded-lg border text-sm font-semibold transition-all",
+              {
+                "bg-neutral-950 text-white border-neutral-950 shadow-sm": size === selectedSize,
+                "bg-white text-neutral-800 border-neutral-300 hover:border-neutral-900":
+                  size !== selectedSize,
+              }
+            )}
           >
-            {size}
+            {formatSizeLabel(size)}
           </button>
         ))}
       </div>

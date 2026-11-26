@@ -16,7 +16,7 @@ export default async function ProductAdminPage({ params }: Props) {
 
   if (slug === "new") {
     return (
-      <div className="mb-10 px-10 sm:px-0">
+      <div className="mb-10 px-4 sm:px-0">
         <Title title="Nuevo Producto" subtitle="Crea un nuevo artículo en tu catálogo local" />
         <ProductForm product={null} categories={categories} />
       </div>
@@ -30,7 +30,7 @@ export default async function ProductAdminPage({ params }: Props) {
   }
 
   return (
-    <div className="mb-10 px-10 sm:px-0">
+    <div className="mb-10 px-4 sm:px-0">
       <Title title="Editar Producto" subtitle={product.title} />
       <ProductForm product={product} categories={categories} />
     </div>

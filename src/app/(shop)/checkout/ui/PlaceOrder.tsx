@@ -4,7 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { PaymentMethod } from "@prisma/client";
+import { IoArrowBackOutline, IoLocationOutline } from "react-icons/io5";
 import { useAddressStore, useCartStore } from "@/store";
+import { buildGoogleMapsUrl, formatSizeLabel, resolveProductImage } from "@/utils";
 
 interface Zone {
   id: string;
@@ -16,11 +19,39 @@ interface Props {
   zones: Zone[];
 }
 
+const PAYMENT_OPTIONS: Array<{
+  id: PaymentMethod;
+  title: string;
+  subtitle: string;
+}> = [
+  {
+    id: "CASH_ON_DELIVERY",
+    title: "Efectivo al recibir (Contraentrega)",
+    subtitle: "Paga en efectivo al repartidor o en tienda. Sin comisiones.",
+  },
+  {
+    id: "TRANSFER",
+    title: "Transferencia bancaria SPEI",
+    subtitle: "Transfiere sin comisión y envía tu comprobante por WhatsApp.",
+  },
+  {
+    id: "CARD_ON_DELIVERY",
+    title: "Tarjeta de débito al recibir (Terminal)",
+    subtitle: "Llevamos terminal inalámbrica al entregar tu ropa en Tlapa.",
+  },
+  {
+    id: "ONLINE",
+    title: "Tarjeta de débito en línea (Modo Prueba Sandbox)",
+    subtitle: "Simulación académica segura para probar pago en línea sin cargo real.",
+  },
+];
+
 export const PlaceOrder = ({ zones }: Props) => {
   const router = useRouter();
   const [loaded, setLoaded] = useState(false);
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("CASH_ON_DELIVERY");
   const idempotencyKeyRef = useRef<string>("");
 
   const cart = useCartStore((state) => state.cart);
@@ -33,9 +64,8 @@ export const PlaceOrder = ({ zones }: Props) => {
       typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
         ? crypto.randomUUID()
         : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  }, [cartSignature]);
+  }, [cartSignature, paymentMethod]);
 
-  // Calcular totales directamente en el componente para evitar loops infinitos de Zustand
   const subTotalCents = cart.reduce((sum, item) => sum + Math.round(item.price * 100) * item.quantity, 0);
   const taxCents = Math.round(subTotalCents * 0.16);
   const subTotal = subTotalCents / 100;
@@ -56,26 +86,25 @@ export const PlaceOrder = ({ zones }: Props) => {
 
   if (!loaded || cart.length === 0 || !address) {
     return (
-      <div className="flex justify-center items-center h-[500px]">
-        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-blue-600"></div>
+      <div className="flex justify-center items-center h-[400px]">
+        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-neutral-900"></div>
       </div>
     );
   }
 
-  // Resolver colonia y costo de envío
   const selectedZone = zones.find((z) => z.id === address.zoneId);
   const deliveryFeeCents = Math.round((selectedZone?.deliveryFee ?? 0) * 100);
   const deliveryFee = deliveryFeeCents / 100;
   const isPickup = selectedZone?.name.toLowerCase().includes("retiro") || false;
+  const mapsUrl = buildGoogleMapsUrl(address.latitude, address.longitude);
 
   const total = (subTotalCents + taxCents + deliveryFeeCents) / 100;
 
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat("es-MX", {
+  const formatCurrency = (value: number) =>
+    new Intl.NumberFormat("es-MX", {
       style: "currency",
       currency: "MXN",
     }).format(value);
-  };
 
   const onPlaceOrder = async () => {
     setIsPlacingOrder(true);
@@ -93,7 +122,7 @@ export const PlaceOrder = ({ zones }: Props) => {
       const resp = await placeOrder({
         orderItems,
         address,
-        paymentMethod: "CASH_ON_DELIVERY",
+        paymentMethod,
         expectedTotal: total,
         idempotencyKey: idempotencyKeyRef.current,
       });
@@ -104,10 +133,7 @@ export const PlaceOrder = ({ zones }: Props) => {
         return;
       }
 
-      // Vaciar carrito
       clearCart();
-
-      // Redirigir al detalle de la orden
       router.replace(`/orders/${resp.orderId}`);
     } catch (err) {
       console.error(err);
@@ -117,117 +143,157 @@ export const PlaceOrder = ({ zones }: Props) => {
   };
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
-      {/* Carrito */}
-      <div className="flex flex-col mt-5">
-        <span className="text-xl font-bold">Ajustar Elementos</span>
-        <Link href="/cart" className="underline mb-5 text-blue-600 hover:text-blue-800">
-          Editar carrito
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-neutral-100">
+        <Link
+          href="/checkout/address"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-neutral-700 hover:text-neutral-950"
+        >
+          <IoArrowBackOutline className="w-4 h-4" />
+          Cambiar dirección
         </Link>
-
-        {/* Items */}
-        {cart.map((product) => (
-          <div key={`${product.slug}-${product.size}`} className="flex mb-5 border-b pb-3">
-            <Image
-              src={`/products/${product.image}`}
-              width={80}
-              height={80}
-              style={{
-                width: "80px",
-                height: "80px",
-              }}
-              alt={product.title}
-              className="mr-5 rounded object-cover"
-            />
-
-            <div>
-              <p className="font-semibold">{product.title}</p>
-              <p className="text-gray-600 text-sm">
-                Talla: {product.size} | Cantidad: {product.quantity}
-              </p>
-              <p className="font-bold text-blue-700">
-                Subtotal: {formatCurrency(product.price * product.quantity)}
-              </p>
-            </div>
-          </div>
-        ))}
+        <div className="flex items-center gap-4 text-xs font-semibold">
+          <Link href="/cart" className="text-neutral-600 hover:text-neutral-950 underline">
+            Editar carrito
+          </Link>
+          <Link href="/" className="text-neutral-500 hover:text-neutral-950 underline">
+            Cancelar y seguir comprando
+          </Link>
+        </div>
       </div>
 
-      {/* Resumen de orden y Entrega */}
-      <div className="bg-white rounded-xl shadow-xl p-7 border border-gray-100">
-        <h2 className="text-2xl font-bold mb-4 border-b pb-2">Información de entrega</h2>
-        <div className="mb-6 bg-gray-50 p-4 rounded-lg">
-          <p className="text-xl font-bold text-gray-800">
-            {address.firstName} {address.lastName}
-          </p>
-          <p className="text-gray-700 mt-1">{address.address}</p>
-          {address.address2 && <p className="text-gray-500 text-sm">Ref: {address.address2}</p>}
-          <p className="text-gray-700">Colonia: <span className="font-semibold">{selectedZone?.name}</span></p>
-          <p className="text-gray-700">Ciudad: {address.city}, {address.state}</p>
-          <p className="text-gray-700">C.P. {address.postalCode}</p>
-          <p className="text-gray-700">Tel: {address.phone}</p>
-          <div className="mt-3">
-            <Link href="/checkout/address" className="text-blue-600 hover:underline text-sm font-semibold">
-              Editar dirección
-            </Link>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-10">
+        {/* Carrito */}
+        <div className="flex flex-col">
+          <span className="text-lg font-bold mb-3">Artículos en tu pedido</span>
+
+          {cart.map((product) => (
+            <div key={`${product.slug}-${product.size}`} className="flex mb-4 border-b border-neutral-100 pb-3">
+              <Image
+                src={resolveProductImage(product.image)}
+                width={80}
+                height={80}
+                style={{ width: "80px", height: "80px" }}
+                alt={product.title}
+                className="mr-4 rounded object-contain bg-neutral-50 border border-neutral-100"
+              />
+
+              <div>
+                <p className="font-semibold text-sm sm:text-base">{product.title}</p>
+                <p className="text-neutral-600 text-xs sm:text-sm">
+                  Talla: {formatSizeLabel(product.size)} · Cantidad: {product.quantity}
+                </p>
+                <p className="font-bold text-neutral-950 mt-1">
+                  {formatCurrency(product.price * product.quantity)}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Resumen de orden y Entrega */}
+        <div className="bg-white rounded-2xl shadow-sm p-5 sm:p-7 border border-neutral-200">
+          <h2 className="text-lg font-bold mb-3 border-b border-neutral-100 pb-2">Información de entrega</h2>
+          <div className="mb-5 bg-neutral-50 p-3.5 rounded-xl text-sm space-y-1">
+            <p className="font-bold text-neutral-900">
+              {address.firstName} {address.lastName}
+            </p>
+            <p className="text-neutral-700">
+              {address.noStreetName ? "Calle sin nombre" : address.address}
+            </p>
+            {address.address2 && <p className="text-neutral-600 text-xs">Ref: {address.address2}</p>}
+            <p className="text-neutral-700">
+              Colonia: <span className="font-semibold">{selectedZone?.name}</span>
+            </p>
+            <p className="text-neutral-700">
+              {address.city}, {address.state}
+              {address.postalCode ? ` · C.P. ${address.postalCode}` : ""}
+            </p>
+            <p className="text-neutral-700">Tel: {address.phone}</p>
+            {mapsUrl && (
+              <p className="pt-1 text-xs font-semibold text-emerald-700 flex items-center gap-1">
+                <IoLocationOutline className="w-4 h-4" />
+                Ubicación fijada en mapa de Tlapa
+              </p>
+            )}
           </div>
-        </div>
 
-        {/* Método de Pago */}
-        <h2 className="text-2xl font-bold mb-4 border-b pb-2">Método de pago</h2>
-        <div className="mb-6 rounded-lg border p-3">
-          <p className="font-semibold">Efectivo al recibir (contraentrega)</p>
-          <p className="text-xs text-gray-500">Paga en efectivo al recibir tu pedido.</p>
-        </div>
-
-        {/* Resumen de orden */}
-        <h2 className="text-2xl font-bold mb-4 border-b pb-2">Resumen de orden</h2>
-        <div className="grid grid-cols-2 gap-y-2 mb-6">
-          <span>No. Productos</span>
-          <span className="text-right font-medium">{itemsInCart} artículos</span>
-
-          <span>Subtotal</span>
-          <span className="text-right font-medium">{formatCurrency(subTotal)}</span>
-
-          <span>Impuestos (16% IVA)</span>
-          <span className="text-right font-medium text-gray-500">{formatCurrency(tax)}</span>
-
-          <span>Envío ({isPickup ? "Retiro en tienda" : `Col. ${selectedZone?.name}`})</span>
-          <span className="text-right font-medium text-blue-600">
-            {deliveryFee > 0 ? formatCurrency(deliveryFee) : "Gratis"}
-          </span>
-
-          <span className="mt-5 text-2xl font-bold border-t pt-2">Total</span>
-          <span className="mt-5 text-2xl text-right font-bold text-blue-700 border-t pt-2">
-            {formatCurrency(total)}
-          </span>
-        </div>
-
-        {errorMessage && (
-          <div className="bg-red-100 text-red-700 p-3 rounded mb-4 font-medium">
-            {errorMessage}
+          <h2 className="text-lg font-bold mb-3 border-b border-neutral-100 pb-2">Método de pago</h2>
+          <div className="mb-6 space-y-2">
+            {PAYMENT_OPTIONS.map((option) => {
+              const selected = paymentMethod === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => setPaymentMethod(option.id)}
+                  className={`w-full text-left rounded-xl border p-3 transition-all ${
+                    selected
+                      ? "border-neutral-950 bg-neutral-950 text-white"
+                      : "border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-50"
+                  }`}
+                >
+                  <p className="text-sm font-bold">{option.title}</p>
+                  <p className={`text-xs mt-0.5 ${selected ? "text-neutral-300" : "text-neutral-500"}`}>
+                    {option.subtitle}
+                  </p>
+                </button>
+              );
+            })}
           </div>
-        )}
 
-        <div className="mt-5 w-full">
-          <p className="mb-5 text-xs text-gray-500 leading-normal">
-            Al hacer clic en &quot;Confirmar pedido&quot;, aceptas nuestros{" "}
-            <a href="#" className="underline">
-              términos y condiciones
-            </a>{" "}
-            y{" "}
-            <a href="#" className="underline">
-              políticas de venta local
-            </a>.
-          </p>
+          <h2 className="text-lg font-bold mb-3 border-b border-neutral-100 pb-2">Resumen de orden</h2>
+          <div className="grid grid-cols-2 gap-y-2 text-sm mb-5">
+            <span>No. Productos</span>
+            <span className="text-right font-medium">{itemsInCart} artículos</span>
 
-          <button
-            onClick={onPlaceOrder}
-            disabled={isPlacingOrder}
-            className="flex btn-primary justify-center w-full py-3 rounded-lg text-lg font-bold disabled:bg-gray-400"
-          >
-            {isPlacingOrder ? "Procesando pedido..." : "Confirmar pedido"}
-          </button>
+            <span>Subtotal</span>
+            <span className="text-right font-medium">{formatCurrency(subTotal)}</span>
+
+            <span>Impuestos (16% IVA)</span>
+            <span className="text-right font-medium text-neutral-500">{formatCurrency(tax)}</span>
+
+            <span>Envío ({isPickup ? "Retiro en tienda" : `Col. ${selectedZone?.name}`})</span>
+            <span className="text-right font-medium text-neutral-900">
+              {deliveryFee > 0 ? formatCurrency(deliveryFee) : "Gratis"}
+            </span>
+
+            <span className="mt-3 text-xl font-bold border-t border-neutral-100 pt-2">Total</span>
+            <span className="mt-3 text-xl text-right font-bold text-neutral-950 border-t border-neutral-100 pt-2">
+              {formatCurrency(total)}
+            </span>
+          </div>
+
+          {errorMessage && (
+            <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg mb-4 text-sm font-medium">
+              {errorMessage}
+            </div>
+          )}
+
+          <div className="space-y-2.5">
+            <button
+              onClick={onPlaceOrder}
+              disabled={isPlacingOrder}
+              className="flex btn-primary justify-center w-full py-3.5 rounded-full text-base font-bold disabled:bg-gray-400"
+            >
+              {isPlacingOrder ? "Procesando pedido..." : "Confirmar pedido"}
+            </button>
+
+            <div className="grid grid-cols-2 gap-2">
+              <Link
+                href="/checkout/address"
+                className="flex justify-center items-center py-2.5 rounded-full border border-neutral-300 text-xs font-semibold text-neutral-700 hover:bg-neutral-50"
+              >
+                Regresar a dirección
+              </Link>
+              <Link
+                href="/"
+                className="flex justify-center items-center py-2.5 rounded-full border border-neutral-300 text-xs font-semibold text-neutral-700 hover:bg-neutral-50"
+              >
+                Seguir comprando
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -11,6 +11,7 @@ interface UpdateOrderStatusInput {
   orderId: string;
   nextStatus: ManageableOrderStatus;
   cancellationReason?: string;
+  markPaid?: boolean;
 }
 
 class OrderTransitionError extends Error {}
@@ -19,6 +20,7 @@ export async function applyOrderStatusTransition({
   orderId,
   nextStatus,
   cancellationReason,
+  markPaid = false,
 }: UpdateOrderStatusInput) {
   const cleanOrderId = typeof orderId === "string" ? orderId.trim() : "";
   if (!cleanOrderId) {
@@ -32,7 +34,14 @@ export async function applyOrderStatusTransition({
     const result = await prisma.$transaction(async (tx) => {
       const existing = await tx.order.findUnique({
         where: { id: cleanOrderId },
-        select: { id: true, status: true, stockRestored: true },
+        select: {
+          id: true,
+          status: true,
+          stockRestored: true,
+          isPaid: true,
+          paidAt: true,
+          paymentMethod: true,
+        },
       });
 
       if (!existing) {
@@ -42,9 +51,13 @@ export async function applyOrderStatusTransition({
       const now = new Date();
 
       if (nextStatus === "PREPARING") {
+        const shouldMarkPaid = Boolean(markPaid) && !existing.isPaid;
         const updated = await tx.order.updateMany({
           where: { id: cleanOrderId, status: "PENDING_PAYMENT" },
-          data: { status: "PREPARING" },
+          data: {
+            status: "PREPARING",
+            ...(shouldMarkPaid ? { isPaid: true, paidAt: now } : {}),
+          },
         });
         if (updated.count !== 1) {
           throw new OrderTransitionError(
@@ -54,7 +67,9 @@ export async function applyOrderStatusTransition({
         return {
           status: "PREPARING" as const,
           restoredItems: 0,
-          message: "Orden marcada en preparación",
+          message: shouldMarkPaid
+            ? "Pago confirmado y orden marcada en preparación"
+            : "Orden marcada en preparación",
         };
       }
 
@@ -67,7 +82,7 @@ export async function applyOrderStatusTransition({
           data: {
             status: "DELIVERED",
             isPaid: true,
-            paidAt: now,
+            paidAt: existing.paidAt ?? now,
             deliveredAt: now,
           },
         });
@@ -79,7 +94,11 @@ export async function applyOrderStatusTransition({
         return {
           status: "DELIVERED" as const,
           restoredItems: 0,
-          message: "Entrega y cobro en efectivo registrados correctamente",
+          message: existing.isPaid
+            ? "Entrega registrada correctamente"
+            : existing.paymentMethod === "CARD_ON_DELIVERY"
+            ? "Entrega y cobro con tarjeta en terminal registrados"
+            : "Entrega y cobro registrados correctamente",
         };
       }
 

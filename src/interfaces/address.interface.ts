@@ -3,7 +3,10 @@ export interface Address {
   lastName: string;
   address: string;
   address2?: string;
-  postalCode: string;
+  postalCode?: string;
+  noStreetName?: boolean;
+  latitude?: number | null;
+  longitude?: number | null;
   phone: string;
   city: string;
   state: string;

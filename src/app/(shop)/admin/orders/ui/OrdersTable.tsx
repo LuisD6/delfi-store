@@ -24,7 +24,7 @@ const getStatusBadge = (status: string, isPaid: boolean) => {
   switch (status) {
     case "PREPARING":
       return {
-        label: "En preparación",
+        label: isPaid ? "Pagada · En preparación" : "En preparación",
         cls: "text-amber-700 bg-amber-50 border-amber-200",
       };
     case "DELIVERED":

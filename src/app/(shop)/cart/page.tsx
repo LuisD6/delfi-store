@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { QuantitySelector, Title } from "@/components";
 import { useCartStore } from "@/store";
+import { formatSizeLabel, resolveProductImage } from "@/utils";
 
 export default function CartPage() {
   const router = useRouter();
@@ -63,7 +64,7 @@ export default function CartPage() {
             {cart.map((product) => (
               <div key={`${product.slug}-${product.size}`} className="flex mb-5 border-b pb-5">
                 <Image
-                  src={`/products/${product.image}`}
+                  src={resolveProductImage(product.image)}
                   width={100}
                   height={100}
                   style={{
@@ -71,12 +72,12 @@ export default function CartPage() {
                     height: "100px",
                   }}
                   alt={product.title}
-                  className="mr-5 rounded object-cover"
+                  className="mr-5 rounded object-contain bg-neutral-50 border border-neutral-100"
                 />
 
                 <div className="flex-1">
                   <p className="font-semibold text-lg">{product.title}</p>
-                  <p className="text-gray-600 text-sm">Talla: <span className="font-bold">{product.size}</span></p>
+                  <p className="text-gray-600 text-sm">Talla: <span className="font-bold">{formatSizeLabel(product.size)}</span></p>
                   <p className="text-blue-700 font-semibold mb-2">{formatCurrency(product.price)}</p>
                   
                   <div className="flex items-center justify-between mt-2">
@@ -119,12 +120,18 @@ export default function CartPage() {
               </span>
             </div>
 
-            <div className="mt-5 mb-2 w-full">
+            <div className="mt-5 mb-2 w-full flex flex-col gap-2.5">
               <Link
-                className="flex btn-primary justify-center text-center w-full py-3 rounded-lg"
+                className="flex btn-primary justify-center text-center w-full py-3 rounded-full font-bold"
                 href="/checkout/address"
               >
-                Checkout
+                Continuar a entrega
+              </Link>
+              <Link
+                className="flex justify-center text-center w-full py-2.5 rounded-full border border-neutral-300 text-sm font-semibold text-neutral-800 hover:bg-neutral-50"
+                href="/"
+              >
+                Seguir comprando
               </Link>
             </div>
           </div>

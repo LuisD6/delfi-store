@@ -15,6 +15,16 @@ enum Size {
   XL
   XXL
   XXXL
+  UNICA
+  MX_22
+  MX_23
+  MX_24
+  MX_25
+  MX_26
+  MX_27
+  MX_28
+  MX_29
+  MX_30
 }
 
 enum Gender {
@@ -37,6 +47,7 @@ enum DeliveryMethod {
 enum PaymentMethod {
   CASH_ON_DELIVERY
   TRANSFER
+  CARD_ON_DELIVERY
   ONLINE
 }
 
@@ -87,6 +98,7 @@ model User {
   id            String    @id @default(uuid())
   name          String
   email         String    @unique
+  phone         String?
   emailVerified DateTime?
   password      String
   role          Role      @default(user)
@@ -105,15 +117,18 @@ model DeliveryZone {
 }
 
 model UserAddress {
-  id         String  @id @default(uuid())
-  firstName  String
-  lastName   String
-  address    String
-  address2   String?
-  postalCode String
-  phone      String
-  city       String  @default("Tlapa de Comonfort")
-  state      String  @default("Guerrero")
+  id           String  @id @default(uuid())
+  firstName    String
+  lastName     String
+  address      String
+  address2     String?
+  postalCode   String?
+  noStreetName Boolean @default(false)
+  latitude     Float?
+  longitude    Float?
+  phone        String
+  city         String  @default("Tlapa de Comonfort")
+  state        String  @default("Guerrero")
 
   // Relaciones
   user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -124,15 +139,18 @@ model UserAddress {
 }
 
 model OrderAddress {
-  id         String  @id @default(uuid())
-  firstName  String
-  lastName   String
-  address    String
-  address2   String?
-  postalCode String
-  phone      String
-  city       String  @default("Tlapa de Comonfort")
-  state      String  @default("Guerrero")
+  id           String  @id @default(uuid())
+  firstName    String
+  lastName     String
+  address      String
+  address2     String?
+  postalCode   String?
+  noStreetName Boolean @default(false)
+  latitude     Float?
+  longitude    Float?
+  phone        String
+  city         String  @default("Tlapa de Comonfort")
+  state        String  @default("Guerrero")
 
   // Relaciones
   order      Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
