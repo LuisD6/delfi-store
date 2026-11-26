@@ -1,0 +1,25 @@
+Continúa Delfi Store (`C:\Users\casar\Documents\FULL-STACK\Next\04-tienda-ropa`) para la asignatura Verificación y Validación del Software (ISC-1205, 9.º A).
+
+1. CONTEXTO OBLIGATORIO (leer antes de tocar código):
+   - Lee `AGENTS.md`, `docs/continuidad/ESTADO.md`, `docs/continuidad/BITACORA.md`, `docs/entregables-verificacion-validacion.md` y `docs/linea-base-verificacion-validacion.md`.
+   - Comprueba `git status` antes de modificar archivos. Hay cambios previos sin commit y archivos sin seguimiento que DEBES conservar.
+   - No ejecutes `seed` sobre la base de datos sin verificar antes a qué PostgreSQL apunta `.env` para no borrar datos reales.
+   - Datos académicos: Alumno José Luis Casarez Ortiz (S22120015, 9.º A) · Docente MTI. Raúl Cruz Romero · Cliente Tienda Ortiz (representada por Zoila Ortiz) · Pago acordado: efectivo contraentrega (pago electrónico solo opcional en sandbox).
+
+2. OBJETIVO PRINCIPAL (Opción 1 — Prioridad #1):
+   Dejar la aplicación full-stack **Delfi Store** 100% funcional tanto en celular (responsive) como en computadora, lista y desplegada en línea para que el docente la revise en vivo, y generar la documentación/evidencias académicas en DOCX editable con la portada oficial (`scripts/documentos/`), empezando por **Actividad 16 (Proyecto, 40%)** y atendiendo después recuperaciones de U2–U4 conforme confirme el alumno.
+
+3. REGLAS DE EJECUCIÓN POR INCREMENTOS:
+   - Trabaja **un incremento acotado a la vez** (cuidando la cuota/tokens) y verifica cada cambio realmente ejecutado (no declares implementado o probado nada que no hayas corrido).
+   - Orden de incrementos si aún están pendientes en `ESTADO.md`:
+     * Incremento 1: Verificar entorno local (`npm run lint`, `npx tsc --noEmit`, `npm run build`, PostgreSQL/Prisma) y confirmar que la app levanta y corre limpia.
+     * Incremento 2: Implementar y probar el flujo operativo de pedidos contraentrega en administración: preparación, entrega con cobro y cancelación con reposición de stock una sola vez (CP-010 y CP-011), más idempotencia al crear órdenes, verificación de desactivación de productos y stock por talla si aplica.
+     * Incremento 3: Pruebas end-to-end y revisión responsive real en escritorio y móvil (sin errores de consola ni de red), guardando evidencias limpias.
+     * Incremento 4: Preparar repositorio Git/GitHub limpio y desplegar en línea (Next.js + PostgreSQL gestionado) verificando acceso desde PC y celular.
+     * Incremento 5: Generar/actualizar entregables DOCX/PDF con portada oficial (priorizando Actividad 16 y luego pendientes de U2–U4).
+
+4. PROTOCOLO OBLIGATORIO DE RELEVO (Antigravity <-> ChatGPT / Codex):
+   - Al terminar cada incremento (o antes de agotar tokens/cuota), actualiza obligatoriamente:
+     a) `docs/continuidad/ESTADO.md` (fecha, herramienta, avances reales, pendientes).
+     b) `docs/continuidad/BITACORA.md` (nueva entrada arriba con archivos tocados, comandos/pruebas reales y sus resultados, procesos activos, bloqueos y siguiente acción exacta).
+   - Al final de tu respuesta, entrega siempre un bloque breve llamado "Estado para relevo" con lo hecho, lo verificado y el siguiente paso exacto para poder continuar en ChatGPT / Codex o Antigravity sin perder contexto.

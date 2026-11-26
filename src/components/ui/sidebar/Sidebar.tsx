@@ -1,0 +1,188 @@
+'use client';
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useSession, signOut } from "next-auth/react";
+import { 
+  IoCloseOutline, 
+  IoLogInOutline, 
+  IoLogOutOutline, 
+  IoPeopleOutline, 
+  IoPersonOutline, 
+  IoSearchOutline, 
+  IoShirtOutline, 
+  IoTicketOutline 
+} from "react-icons/io5";
+
+import { useUIStore } from "@/store";
+import clsx from "clsx";
+
+export const Sidebar = () => {
+  const router = useRouter();
+  const isSideMenuOpen = useUIStore((state) => state.isSideMenuOpen);
+  const closeMenu = useUIStore((state) => state.closeSideMenu);
+  
+  const { data: session } = useSession();
+  const isAuthenticated = !!session?.user;
+  const isAdmin = (session?.user as { role?: string } | undefined)?.role === "admin";
+
+  const [searchVal, setSearchVal] = useState("");
+
+  const onSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!e.nativeEvent.isComposing && e.key === "Enter" && searchVal.trim().length > 0) {
+      router.push(`/search?q=${encodeURIComponent(searchVal.trim())}`);
+      setSearchVal("");
+      closeMenu();
+    }
+  };
+
+  return (
+    <div>
+      {/* Background black */}
+      {isSideMenuOpen && (
+        <div className="fixed top-0 left-0 w-screen h-screen z-10 bg-black opacity-30" />
+      )}
+
+      {/* Blur */}
+      {isSideMenuOpen && (
+        <div
+          className="fade-in fixed top-0 left-0 w-screen h-screen z-10 backdrop-filter backdrop-blur-sm"
+          onClick={closeMenu}
+        />
+      )}
+
+      {/* Sidemenu */}
+      <nav
+        className={clsx(
+          "fixed p-5 right-0 top-0 w-full max-w-[360px] sm:max-w-[440px] h-screen bg-white z-20 shadow-2xl transform transition-all duration-300 overflow-y-auto",
+          {
+            "translate-x-full": !isSideMenuOpen,
+          }
+        )}
+      >
+        <IoCloseOutline
+          size={50}
+          className="absolute top-5 right-5 cursor-pointer"
+          onClick={closeMenu}
+        />
+
+        {/* Input de Búsqueda */}
+        <div className="relative mt-14">
+          <IoSearchOutline size={20} className="absolute top-2 left-2 text-gray-500" />
+          <input
+            type="text"
+            placeholder="Buscar..."
+            value={searchVal}
+            onChange={(e) => setSearchVal(e.target.value)}
+            onKeyDown={onSearchKeyDown}
+            className="w-full bg-gray-50 rounded pl-10 py-1 pr-10 border-b-2 text-xl border-gray-200 focus:outline-none focus:border-blue-500"
+          />
+        </div>
+
+        {/* Categorías móviles */}
+        <div className="sm:hidden mt-6 pb-4 border-b border-gray-200 flex flex-col gap-1">
+          <span className="text-xs text-gray-400 font-bold uppercase tracking-wider mb-1">
+            Categorías
+          </span>
+          <Link href="/category/men" onClick={closeMenu} className="p-2 hover:bg-gray-100 rounded text-lg font-medium">
+            Hombres
+          </Link>
+          <Link href="/category/women" onClick={closeMenu} className="p-2 hover:bg-gray-100 rounded text-lg font-medium">
+            Mujeres
+          </Link>
+          <Link href="/category/kid" onClick={closeMenu} className="p-2 hover:bg-gray-100 rounded text-lg font-medium">
+            Niños
+          </Link>
+        </div>
+
+        {/* Menu Items */}
+        {isAuthenticated && (
+          <>
+            <Link
+              href="/profile"
+              onClick={closeMenu}
+              className="flex items-center mt-10 p-2 hover:bg-gray-100 rounded transition-all"
+            >
+              <IoPersonOutline size={30} />
+              <div className="flex flex-col ml-3">
+                <span className="text-xl font-bold">{session.user?.name}</span>
+                <span className="text-xs text-gray-400">Ver Perfil</span>
+              </div>
+            </Link>
+
+            <Link
+              href="/orders"
+              onClick={closeMenu}
+              className="flex items-center mt-10 p-2 hover:bg-gray-100 rounded transition-all"
+            >
+              <IoTicketOutline size={30} />
+              <span className="ml-3 text-xl">Mis Ordenes</span>
+            </Link>
+          </>
+        )}
+
+        {!isAuthenticated ? (
+          <Link
+            href="/auth/login"
+            onClick={closeMenu}
+            className="flex items-center mt-10 p-2 hover:bg-gray-100 rounded transition-all text-blue-600 font-semibold"
+          >
+            <IoLogInOutline size={30} />
+            <span className="ml-3 text-xl">Ingresar / Registrarse</span>
+          </Link>
+        ) : (
+          <button
+            onClick={() => {
+              signOut();
+              closeMenu();
+            }}
+            className="flex items-center mt-10 p-2 hover:bg-gray-100 rounded transition-all text-red-600 font-semibold w-full text-left"
+          >
+            <IoLogOutOutline size={30} />
+            <span className="ml-3 text-xl">Salir de la cuenta</span>
+          </button>
+        )}
+
+        {/* Admin Separator and Options */}
+        {isAdmin && (
+          <>
+            {/* Line Separator */}
+            <div className="w-full h-px bg-gray-200 my-10" />
+
+            <div className="text-xs text-gray-400 font-bold uppercase tracking-wider mb-4">
+              Administración Tienda
+            </div>
+
+            <Link
+              href="/admin/products"
+              onClick={closeMenu}
+              className="flex items-center mt-4 p-2 hover:bg-gray-100 rounded transition-all"
+            >
+              <IoShirtOutline size={30} />
+              <span className="ml-3 text-xl">Productos</span>
+            </Link>
+
+            <Link
+              href="/admin/orders"
+              onClick={closeMenu}
+              className="flex items-center mt-10 p-2 hover:bg-gray-100 rounded transition-all"
+            >
+              <IoTicketOutline size={30} />
+              <span className="ml-3 text-xl">Todas las Ordenes</span>
+            </Link>
+
+            <Link
+              href="/admin/users"
+              onClick={closeMenu}
+              className="flex items-center mt-10 p-2 hover:bg-gray-100 rounded transition-all"
+            >
+              <IoPeopleOutline size={30} />
+              <span className="ml-3 text-xl">Usuarios del sistema</span>
+            </Link>
+          </>
+        )}
+      </nav>
+    </div>
+  );
+};
