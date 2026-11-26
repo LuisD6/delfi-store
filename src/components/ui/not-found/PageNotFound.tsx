@@ -22,8 +22,8 @@ export const PageNotFound = () => {
 
         <div className="px-5 mx-5">
             <Image 
-                src="/imgs/starman_750x750.png"
-                alt="Starman"
+                src="/imgs/delfi-placeholder.png"
+                alt="Delfi Store"
                 className="p-5 sm:p-0"
                 width={ 550 }
                 height={ 550 }

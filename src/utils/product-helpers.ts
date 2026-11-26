@@ -5,7 +5,7 @@ export const formatSizeLabel = (size: string): string => {
 };
 
 export const resolveProductImage = (url?: string): string => {
-  if (!url) return "/imgs/starman_750x750.png";
+  if (!url) return "/imgs/delfi-placeholder.png";
   if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("/")) {
     return url;
   }

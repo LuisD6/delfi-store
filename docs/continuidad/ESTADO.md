@@ -1,6 +1,6 @@
 # Estado compartido de Delfi Store
 
-Actualizado el 26 de noviembre de 2026 por Antigravity tras avanzar el **Incremento 4 · Fase B (Infraestructura cloud Supabase + Vercel Blob + variables de entorno + catálogo migrado, pendiente únicamente `npx vercel login` / push de despliegue)** sobre la versión verificada en **Incremento 5B y 5C** (relevo previo de Codex del 20 de noviembre de 2026). Este registro permite continuar desde Antigravity o relevar a ChatGPT / Codex sin perder avance. El chat completo se conserva en cada aplicación por separado.
+Actualizado el 26 de noviembre de 2026 por Antigravity tras completar el **Incremento 4 · Fase B (Despliegue público en producción en Vercel + Supabase Free + Vercel Blob en `https://delfi-store-nine.vercel.app`)** sobre la versión verificada en **Incremento 5B y 5C** (relevo previo de Codex del 20 de noviembre de 2026). Este registro permite continuar desde Antigravity o relevar a ChatGPT / Codex sin perder avance. El chat completo se conserva en cada aplicación por separado.
 
 ## Catálogo para la presentación
 
@@ -95,18 +95,21 @@ El 26 de noviembre de 2026 se completó el **Incremento 5C (Entregable oficial A
 - **Generador reproducible:** creado `scripts/documentos/generar_act16.py` usando la portada oficial editable ITSM/TecNM (`UNIDAD V · ACTIVIDAD 16 · 9.º A · 2026`, `Tienda Ortiz`, `Zoila Ortiz`, `MTI. Raúl Cruz Romero`, `José Luis Casarez Ortiz · S22120015`), 3 diagramas actualizados de la implementación real (casos de uso, modelo relacional de 9 tablas Prisma y ciclo de estados + sincronización en tiempo real), código clave real, trazabilidad `RQ-01..RQ-12`, matriz `CP-001..CP-018`, composiciones de capturas reales (`inc5a`, `inc5b`, `act15`), cronograma y estimación de costos (`$0 MXN` inicial).
 - **Salidas verificadas:** `output/unidad-05/Casarez_JoseLuis_U5_Act_16.docx` y exportación fiel vía Microsoft Word COM a `output/unidad-05/Casarez_JoseLuis_U5_Act_16.pdf` (17 páginas verificadas visualmente con `pypdfium2`, portada en página 1 e índice cuadrado al 100% con el PDF), copiados en `C:\Users\casar\Downloads\` y en la carpeta de 9.º Semestre `C:\Users\casar\OneDrive - itsm-tlapa.edu.mx\Ingeniería en Sistemas Computacionales\Semestre 9\2. Verificación y Validación (ISC-1205)\` (junto con `Casarez_JoseLuis_U5_Act_15.docx/.pdf`).
 
-### Incremento 4 · Fase B (Avance cloud en ejecución)
-El 26 de noviembre de 2026 se preparó toda la infraestructura gratuita ($0 MXN) y el código para publicación en la nube sin tocar la base local:
-- **Supabase Free PostgreSQL (`delfi-store`, `us-east-1`, `ACTIVE_HEALTHY`):** Esquema Prisma completo (9 tablas) migrado mediante `init_delfi_store_schema`, RLS habilitado en las 9 tablas (`get_advisors` limpio), rol `"prisma"` con `BYPASSRLS`, y población inicial idempotente con **16 zonas**, **9 categorías**, **2 usuarios** (`admin@delfistore.com` / `juan@gmail.com`), **69 productos activos** y **125 imágenes**.
-- **Vercel (`delfi-store`, dominio `https://delfi-store-nine.vercel.app`) + Vercel Blob (`delfi-store-images`, `iad1`):** Instalado `@vercel/blob`, actualizados `next.config.mjs`, `src/actions/product/create-update-product.ts` y `src/actions/product/delete-product.ts`, subidas **125 imágenes** a Vercel Blob (verificado HTTP `200`), configuradas las variables de entorno de producción/preview (`DATABASE_URL`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `NEXT_PUBLIC_WHATSAPP_NUMBER`, `BLOB_READ_WRITE_TOKEN`), creados `.vercel/project.json` (ignorado por Git) y `.vercelignore`.
-- **Verificación de código tras cambios cloud:** `modern-web-guidance legacy-scan src` (`0` hallazgos), `npm run lint` (`0` warnings/errors), `npx tsc --noEmit --incremental false` (`0` errors) y `npm run build` (`exit 0`, `25` rutas).
-- **Bloqueo actual (1 paso del usuario):** El CLI local de Vercel no tiene sesión (`npx vercel login`) y GitHub aún no tiene un repositorio `LuisD6/delfi-store`. Al completar uno de esos pasos se ejecuta el despliegue final (`npx vercel deploy --prod --yes` o conexión Git) y la verificación en producción sobre `https://delfi-store-nine.vercel.app`.
+### Incremento 4 · Fase B (Despliegue público en producción — COMPLETADO)
+El 26 de noviembre de 2026 se publicó y verificó en vivo **Delfi Store** sobre infraestructura 100% gratuita (\$0 MXN), manteniendo intacto el entorno local (`localhost:3000` + PostgreSQL 17 `localhost:5433`):
+- **Supabase Free PostgreSQL (`delfi-store`, `us-east-1`, `ACTIVE_HEALTHY`):** Esquema Prisma completo (9 tablas) migrado mediante `init_delfi_store_schema`, RLS habilitado en las 9 tablas (`get_advisors` limpio), rol `"prisma"` con `BYPASSRLS`, y población idempotente con **16 zonas**, **9 categorías**, **2 usuarios** (`admin@delfistore.com` / `juan@gmail.com`), **69 productos activos** y **125 imágenes**.
+- **Vercel (`delfi-store`, deployment `dpl_EYm8mbvYLpDFCW8sjXCAhB2uLAZ3`, estado `READY`) + Vercel Blob (`delfi-store-images`, `iad1`):** Publicado en **`https://delfi-store-nine.vercel.app`** mediante MCP (`upload_file` + `create_deployment`) con `@vercel/blob`, placeholder ligero `public/imgs/delfi-placeholder.png`, variables de entorno de producción/preview cargadas sin exponer secretos, e **125 imágenes** servidas desde Vercel Blob (`HTTP 200`).
+- **Verificación pública E2E en vivo (`https://delfi-store-nine.vercel.app`):**
+  - `GET /api/health` → `200 {"status":"ok","database":"connected"}`.
+  - `GET /` → `200` con cabeceras de seguridad (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Content-Security-Policy` activa).
+  - `GET /api/orders/fake-id/status` sin sesión → `401`.
+  - Edge headless sobre la URL pública (`VERIFY_PROD_PASS`): móvil `390x844` y escritorio `1366x900` con `12/12` imágenes Vercel Blob cargadas, `0` rotas, `0` desbordamiento horizontal, detalle de producto correcto, login cliente (`/profile`) con bloqueo RBAC (`/admin/products` → `/`), login admin con `69` productos (`5` páginas) y `9/9` categorías, `0` errores de consola/página. Capturas en `docs/evidencias/prod/`.
+  - `vercel get_runtime_errors` (`since: 1h`) → `0` errores en producción.
 
 ## Siguiente incremento concreto (Plan por incrementos — Opción 1)
 
-1. **Incrementos 1 a 4 (Fase A), 5A, 5B y 5C (Actividad 16 DOCX/PDF):** **COMPLETADOS el 26 de noviembre de 2026**.
-2. **Incremento 4 · Fase B (Despliegue público en nube gratuita — En curso):** Ejecutar `npx vercel deploy --prod --yes` tras `npx vercel login` del alumno (o enlazar repo `LuisD6/delfi-store`) y verificar E2E sobre `https://delfi-store-nine.vercel.app` (`/api/health`, catálogo, Blob, login y checkout).
-3. **Recuperaciones U2–U4 (Actividades 07–13):** Actualizar/generar entregables académicos pendientes conforme confirme el alumno.
+1. **Incrementos 1 a 4 (Fase A y Fase B pública en `https://delfi-store-nine.vercel.app`), 5A, 5B y 5C (Actividad 16 DOCX/PDF):** **COMPLETADOS el 26 de noviembre de 2026**.
+2. **Recuperaciones U2–U4 (Actividades 07–13) / Unidad VI:** Actualizar o generar entregables académicos pendientes o añadir el enlace público en la documentación según indique el alumno.
 
 ## Generación de documentos y revisión
 

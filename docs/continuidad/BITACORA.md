@@ -1,5 +1,22 @@
 # Bitácora entre herramientas
 
+## 26 de noviembre de 2026 Antigravity — Incremento 4 · Fase B COMPLETADO (Publicación en producción en `https://delfi-store-nine.vercel.app`)
+
+Se completó el despliegue autónomo de **Delfi Store** a producción en Vercel (`dpl_EYm8mbvYLpDFCW8sjXCAhB2uLAZ3`, estado `READY`) conectado a **Supabase Free PostgreSQL** y **Vercel Blob**, y se verificó en vivo desde navegador real sin afectar la base local ni ejecutar `seed`.
+
+- **Cambios finales del despliegue:**
+  - Generado `public/imgs/delfi-placeholder.png` (5,492 bytes) y actualizadas referencias de respaldo en `src/components/ui/not-found/PageNotFound.tsx` y `src/utils/product-helpers.ts`.
+  - Subidos los archivos fuente y disparado el build remoto (`prisma generate && next build`) vía `vercel-plugin_vercel` (`upload_file` + `create_deployment`), obteniendo alias automático **`https://delfi-store-nine.vercel.app`**.
+  - Guardadas capturas de producción en `docs/evidencias/prod/` (`01_prod_mobile_home.png`, `02_prod_desktop_home.png`, `03_prod_admin_products.png`) y actualizados `docs/continuidad/ESTADO.md` y `docs/continuidad/BITACORA.md`.
+- **Comprobaciones en producción (`https://delfi-store-nine.vercel.app`):**
+  - `GET /api/health` → `200 {"status":"ok","database":"connected"}`.
+  - `GET /` → `200` con `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` y `Content-Security-Policy` configurada.
+  - `GET /api/orders/fake-id/status` (sin sesión) → `401`.
+  - `verify_prod.mjs` en Edge headless → `VERIFY_PROD_PASS` (`exit 0`): catálogo móvil `390x844` y escritorio `1366x900` (`12/12` imágenes Vercel Blob cargadas, `0` rotas, `0` desbordamiento), detalle de producto (`10` imágenes), login de cliente (`/profile`) + RBAC (`/admin/products` → `/`), login admin (`69` productos / `5` páginas y `9/9` categorías) y `0` errores de consola o página.
+  - `vercel get_runtime_errors` (`since: 1h`) → `No runtime errors found`.
+- **Sincronización local y limpieza:** Eliminados archivos temporales en `scratch/`, ejecutado `npm run lint`, `tsc --noEmit`, `npm run build` local (`exit 0`, `25` rutas) y reiniciado `npm run start` (`http://localhost:3000/api/health` → `200`).
+- **Pendiente siguiente:** Entregables académicos de recuperación **U2–U4** o **Unidad VI** según indique el alumno.
+
 ## 26 de noviembre de 2026 Antigravity — Incremento 4 · Fase B (Infraestructura cloud Supabase + Vercel Blob + código listo para deploy)
 
 Se dejó lista la infraestructura gratuita ($0 MXN) en **Supabase + Vercel + Vercel Blob**, se adaptó el manejo de imágenes para la nube, se migraron los datos sin tocar la base local ni ejecutar `seed`, y se validó el build de producción.
