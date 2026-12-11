@@ -1,5 +1,19 @@
 # Bitácora entre herramientas
 
+## 11 de diciembre de 2026 Antigravity — Commit `a27571b` (Incremento 6) + APK en Google Drive
+
+Se consolidó el Incremento 6 en Git (`main`) y se subió el instalador Android a Google Drive privado del alumno (`casarezortiz@gmail.com`). El despliegue hacia Vercel queda pausado en espera de que el usuario vuelva a iniciar sesión en `vercel-plugin` desde el chat.
+
+- **Git local (`main`):**
+  - Verificados los archivos preparados con `git diff --cached --name-only` (sin `.env`, `.vercel/`, `output/`, `tmp/` ni artefactos de Gradle).
+  - Creado commit `a27571b` (`feat: pasarela de pagos TDC/SPEI + comprobante, PWA iPhone y APK Capacitor Android`, `99` archivos modificados/nuevos).
+- **Google Drive (`casarezortiz@gmail.com`):**
+  - Inicializado CLI `gdrive` (`cl/1015343799`).
+  - Creada carpeta `Delfi Store` (ID `1xOz2XsZBwTj71iSuGMstiEOwqzJ71Ppw`) y subido `output/apk/TiendaRopa-android.apk` (`3,670,480` bytes / `3.5 MB`, MIME `application/vnd.android.package-archive`, ID `1KUBduByWl4bkrC4wfm2WPrGO1K2sxtcS`, privado `Shared: false`).
+  - Enlace directo verificado: `https://drive.google.com/file/d/1KUBduByWl4bkrC4wfm2WPrGO1K2sxtcS/view?usp=drivesdk`.
+- **Bloqueo / Pendiente inmediato:**
+  - `list_plugin_accounts` reportó que `vercel-plugin_vercel` requiere nueva autenticación del usuario (`<plugin-card catalog-id="vercel-plugin"></plugin-card>`). Una vez conectado el plugin, ejecutar despliegue de Incremento 6 a `https://delfi-store-nine.vercel.app` y configurar llaves Stripe Test Mode (`pk_test_...`, `sk_test_...`, `whsec_...`) si el usuario las proporciona.
+
 ## 11 de diciembre de 2026 Antigravity — Incremento 6 (Pasarela TDC/Débito + Comprobante + PWA iPhone + APK Android)
 
 Se completó la implementación integral de pagos electrónicos (Stripe Test Mode + Simulador realista), PWA móvil para iPhone 16/17 Pro Max y APK instalable para Android (`output/apk/TiendaRopa-android.apk`), dejando todos los cambios en el árbol de trabajo sin `git commit` ni `git push` hasta confirmación del alumno.
