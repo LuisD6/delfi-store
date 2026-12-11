@@ -18,3 +18,5 @@ export * from "./ui/top-menu/TopMenu";
 export * from "./products/catalog-filters/CatalogFilters";
 
 export * from "./providers/Providers";
+export * from "./pwa/PwaRegistrar";
+export * from "./pwa/InstallAppBanner";

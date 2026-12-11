@@ -42,6 +42,13 @@ next-env.d.ts
 # archivos de trabajo temporal y artefactos locales
 /tmp/
 /output/
+/output/apk/
 git_files.txt
 git_show_head.txt
 *.log
+
+# capacitor android caches y rutas locales
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties

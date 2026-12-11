@@ -17,7 +17,7 @@ export const TopMenu = () => {
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 w-full border-b border-neutral-100 bg-white/95 backdrop-blur-md">
+    <header className="print:hidden sticky top-0 z-30 w-full border-b border-neutral-100 bg-white/95 backdrop-blur-md pt-[env(safe-area-inset-top)]">
       <nav className="max-w-7xl mx-auto flex px-4 sm:px-6 h-14 sm:h-16 justify-between items-center">
         {/* Logo */}
         <Link href="/" className="flex items-baseline gap-1 tracking-tight">

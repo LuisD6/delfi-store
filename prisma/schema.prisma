@@ -167,15 +167,21 @@ model Order {
   deliveryFee        Float          @default(0)
   total              Float
   itemsInOrder       Int
-  isPaid             Boolean        @default(false)
-  paidAt             DateTime?
-  deliveredAt        DateTime?
-  cancelledAt        DateTime?
-  cancellationReason String?
-  stockRestored      Boolean        @default(false)
-  idempotencyKey     String?
-  createdAt          DateTime       @default(now())
-  updatedAt          DateTime       @updatedAt
+  isPaid               Boolean        @default(false)
+  paidAt               DateTime?
+  deliveredAt          DateTime?
+  cancelledAt          DateTime?
+  cancellationReason   String?
+  stockRestored        Boolean        @default(false)
+  idempotencyKey       String?
+  paymentProvider      String?
+  transactionId        String?
+  cardBrand            String?
+  cardLast4            String?
+  paymentFailureReason String?
+  receiptNumber        String?
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
 
   deliveryMethod DeliveryMethod
   paymentMethod  PaymentMethod
@@ -189,6 +195,7 @@ model Order {
   OrderAddress OrderAddress?
 
   @@unique([userId, idempotencyKey])
+  @@index([transactionId])
 }
 
 model OrderItem {

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { getOrderById } from "@/actions";
 import { Title } from "@/components";
 import { authOptions } from "@/lib/auth";
@@ -17,6 +18,10 @@ import {
 import { OrderAdminActions } from "./ui/OrderAdminActions";
 import { OrderClientActions } from "./ui/OrderClientActions";
 import { OrderLiveSync } from "./ui/OrderLiveSync";
+import { OnlinePaymentGateway } from "./ui/OnlinePaymentGateway";
+import { PaymentReceipt } from "./ui/PaymentReceipt";
+import { isStripeConfigured } from "@/lib/payments";
+import { formatPaymentSummary } from "@/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -235,23 +240,74 @@ export default async function OrderDetailPage({ params }: Props) {
             )}
 
             {order.paymentMethod === "ONLINE" && (
-              <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 p-3.5 rounded-xl text-xs">
+              <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 p-3.5 rounded-xl text-xs space-y-1">
                 {order.isPaid ? (
-                  <p>Tu pago en línea (Sandbox) fue aprobado con éxito.</p>
+                  <>
+                    <p className="font-semibold">
+                      Tu pago electrónico fue aprobado ({formatPaymentSummary(order.cardBrand, order.cardLast4) || "En línea"}).
+                    </p>
+                    {order.receiptNumber && (
+                      <p className="text-[11px] text-emerald-800">
+                        Folio de comprobante: <strong>{order.receiptNumber}</strong>
+                      </p>
+                    )}
+                  </>
                 ) : (
                   <p>
-                    Modo Prueba (Sandbox): pulsa el botón inferior para simular el cobro exitoso con tarjeta de débito.
+                    Completa el pago seguro con tarjeta de crédito/débito o transferencia SPEI usando la pasarela inferior.
                   </p>
                 )}
               </div>
             )}
 
-            <div className="mt-4">
+            {isOwner && order.paymentMethod === "ONLINE" && order.status === "PENDING_PAYMENT" && !order.isPaid && (
+              <Suspense fallback={null}>
+                <OnlinePaymentGateway
+                  orderId={order.id}
+                  folio={folio}
+                  total={order.total}
+                  stripeEnabled={isStripeConfigured()}
+                  initialFailureReason={order.paymentFailureReason ?? null}
+                />
+              </Suspense>
+            )}
+
+            {order.isPaid && (isOwner || isAdmin) && (
+              <PaymentReceipt
+                folio={folio}
+                receiptNumber={order.receiptNumber ?? null}
+                transactionId={order.transactionId ?? null}
+                paymentProvider={order.paymentProvider ?? null}
+                paymentMethod={order.paymentMethod}
+                cardBrand={order.cardBrand ?? null}
+                cardLast4={order.cardLast4 ?? null}
+                paidAt={order.paidAt ? order.paidAt.toISOString() : null}
+                customerName={
+                  address
+                    ? `${address.firstName} ${address.lastName}`
+                    : "Cliente Delfi Store"
+                }
+                zoneName={address?.deliveryZone?.name ?? null}
+                subTotal={order.subTotal}
+                tax={order.tax}
+                deliveryFee={order.deliveryFee}
+                total={order.total}
+                items={items.map((item) => ({
+                  productId: item.productId,
+                  title: item.product.title,
+                  size: item.size,
+                  quantity: item.quantity,
+                  price: item.price,
+                }))}
+              />
+            )}
+
+            <div className="mt-4 print:hidden">
               <a
                 href={storeWhatsAppUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 w-full rounded-full bg-green-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-green-700 transition-colors"
+                className="flex items-center justify-center gap-2 w-full min-h-[44px] rounded-full bg-green-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-green-700 transition-colors"
               >
                 <IoLogoWhatsapp className="w-4 h-4" />
                 {order.paymentMethod === "TRANSFER"
@@ -263,7 +319,6 @@ export default async function OrderDetailPage({ params }: Props) {
             {isOwner && (
               <OrderClientActions
                 orderId={order.id}
-                paymentMethod={order.paymentMethod}
                 status={order.status}
                 isPaid={order.isPaid}
               />

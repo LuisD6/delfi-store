@@ -46,7 +46,7 @@ export const getPaymentMethodLabel = (method: string): string => {
     case "CARD_ON_DELIVERY":
       return "Tarjeta de débito al recibir (Terminal)";
     case "ONLINE":
-      return "Tarjeta de débito en línea (Prueba Sandbox)";
+      return "Pago en línea (Tarjeta Crédito / Débito o SPEI)";
     default:
       return method;
   }

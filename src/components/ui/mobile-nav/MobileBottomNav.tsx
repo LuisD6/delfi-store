@@ -43,9 +43,9 @@ export const MobileBottomNav = () => {
   return (
     <nav
       aria-label="Navegación móvil"
-      className="sm:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-neutral-200 bg-white/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
+      className="print:hidden sm:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-neutral-200 bg-white/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="grid grid-cols-5 h-16">
+      <div className="grid grid-cols-5 min-h-[60px]">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active =
@@ -56,7 +56,7 @@ export const MobileBottomNav = () => {
             <Link
               key={item.label}
               href={item.href}
-              className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
+              className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
                 active ? "text-neutral-950 font-bold" : "text-neutral-500"
               }`}
             >

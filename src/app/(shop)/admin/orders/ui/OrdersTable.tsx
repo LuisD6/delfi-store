@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { IoCardOutline } from "react-icons/io5";
+import { formatPaymentSummary } from "@/utils";
 
 interface Order {
   id: string;
@@ -10,6 +11,9 @@ interface Order {
   status: string;
   deliveryMethod: string;
   paymentMethod: string;
+  cardBrand?: string | null;
+  cardLast4?: string | null;
+  receiptNumber?: string | null;
   OrderAddress?: {
     firstName: string;
     lastName: string;
@@ -95,11 +99,18 @@ export const OrdersTable = ({ orders }: Props) => {
                   {formatCurrency(order.total)}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  <div className="flex items-center text-sm font-medium">
-                    <span className={`flex items-center px-3 py-1 rounded-full text-xs font-bold border ${badge.cls}`}>
+                  <div className="flex flex-col gap-1 text-sm font-medium">
+                    <span className={`inline-flex w-fit items-center px-3 py-1 rounded-full text-xs font-bold border ${badge.cls}`}>
                       <IoCardOutline className="mr-1" size={16} />
                       {badge.label}
                     </span>
+                    {(order.receiptNumber || order.cardLast4) && (
+                      <span className="text-[11px] text-neutral-500">
+                        {[formatPaymentSummary(order.cardBrand, order.cardLast4), order.receiptNumber]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                    )}
                   </div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">

@@ -1,5 +1,21 @@
 # Bitácora entre herramientas
 
+## 11 de diciembre de 2026 Antigravity — Incremento 6 (Pasarela TDC/Débito + Comprobante + PWA iPhone + APK Android)
+
+Se completó la implementación integral de pagos electrónicos (Stripe Test Mode + Simulador realista), PWA móvil para iPhone 16/17 Pro Max y APK instalable para Android (`output/apk/TiendaRopa-android.apk`), dejando todos los cambios en el árbol de trabajo sin `git commit` ni `git push` hasta confirmación del alumno.
+
+- **Base de datos y migraciones:**
+  - `prisma/schema.prisma` + `prisma/migrations/20261211120000_add_payment_metadata/migration.sql` aplicados sin pérdida de datos en PostgreSQL 17 local (`npx prisma db push`) y en Supabase Cloud (`add_order_payment_metadata`). Nuevos campos en `Order`: `paymentProvider`, `transactionId`, `cardBrand`, `cardLast4`, `paymentFailureReason`, `receiptNumber` + índice `Order_transactionId_idx`.
+- **Archivos principales creados/actualizados:**
+  - Pagos backend/frontend: `src/utils/payment-helpers.ts` (nuevo), `src/utils/product-helpers.ts`, `src/utils/index.ts`, `src/lib/payments.ts` (nuevo), `src/actions/order/confirm-sandbox-payment.ts`, `src/app/api/orders/[id]/status/route.ts`, `src/app/api/payments/stripe/create-session/route.ts` (nuevo), `src/app/api/payments/stripe/webhook/route.ts` (nuevo), `src/app/api/payments/stripe/verify-session/route.ts` (nuevo), `src/app/(shop)/orders/[id]/ui/OnlinePaymentGateway.tsx` (nuevo), `src/app/(shop)/orders/[id]/ui/PaymentReceipt.tsx` (nuevo), `src/app/(shop)/orders/[id]/ui/OrderClientActions.tsx`, `src/app/(shop)/orders/[id]/page.tsx`, `src/app/(shop)/checkout/ui/PlaceOrder.tsx`, `src/app/(shop)/orders/page.tsx`, `src/app/(shop)/admin/orders/ui/OrdersTable.tsx`, `.env.template`.
+  - PWA móvil: `public/icons/*` (4 PNGs generados), `public/manifest.webmanifest`, `public/offline.html`, `public/sw.js`, `src/components/pwa/PwaRegistrar.tsx`, `src/components/pwa/InstallAppBanner.tsx`, `src/components/index.ts`, `src/app/layout.tsx`, `src/app/(shop)/layout.tsx`, `src/components/ui/top-menu/TopMenu.tsx`, `src/components/ui/mobile-nav/MobileBottomNav.tsx`, `src/app/globals.css`, `next.config.mjs`.
+  - Capacitor Android: `capacitor.config.ts`, `capacitor-web/index.html`, `android/` (Capacitor 6, `AndroidManifest.xml`, `ic_launcher_background.xml`, mipmap PNGs, `local.properties` ignorado), `.gitignore`, `.vercelignore`, `output/apk/TiendaRopa-android.apk` (`3,670,480` bytes compilado con `JDK 17`).
+- **Comprobaciones ejecutadas:**
+  - `npm run lint` (`0` warnings/errors), `npx tsc --noEmit --incremental false` (`0` errors), `npm run build` (`exit 0`, `28` rutas).
+  - `.\gradlew.bat assembleDebug --no-daemon` con `JAVA_HOME=C:\Program Files\Java\jdk-17` → `BUILD SUCCESSFUL` (`82` tareas).
+  - `verify_e2e_mobile.mjs` en Edge headless (`390×844`) → `E2E_MOBILE_PASS`: verificación PWA (`200`), compra rechazada (`4000...0002` + `paymentFailureReason` en BD), compra aprobada (`4242`, comprobante `DS-...`, `PREPARING`), 3D Secure (`5555...4444` + OTP `123456` → `SBX-3DS-...`), cancelación con reposición de stock, visualización en `/orders` y `/admin/orders`, avance `DELIVERED`, `0` errores consola/página/HTTP. Evidencias en `docs/evidencias/inc6/`.
+- **Pendiente inmediato:** Confirmación del usuario para `git commit`, `git push` y actualización de producción en `https://delfi-store-nine.vercel.app`.
+
 ## 26 de noviembre de 2026 Antigravity — Incremento 4 · Fase B COMPLETADO (Publicación en producción en `https://delfi-store-nine.vercel.app`)
 
 Se completó el despliegue autónomo de **Delfi Store** a producción en Vercel (`dpl_EYm8mbvYLpDFCW8sjXCAhB2uLAZ3`, estado `READY`) conectado a **Supabase Free PostgreSQL** y **Vercel Blob**, y se verificó en vivo desde navegador real sin afectar la base local ni ejecutar `seed`.

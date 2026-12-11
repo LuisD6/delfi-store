@@ -1,6 +1,6 @@
 # Estado compartido de Delfi Store
 
-Actualizado el 26 de noviembre de 2026 por Antigravity tras completar el **Incremento 4 · Fase B (Despliegue público en producción en Vercel + Supabase Free + Vercel Blob en `https://delfi-store-nine.vercel.app`)** sobre la versión verificada en **Incremento 5B y 5C** (relevo previo de Codex del 20 de noviembre de 2026). Este registro permite continuar desde Antigravity o relevar a ChatGPT / Codex sin perder avance. El chat completo se conserva en cada aplicación por separado.
+Actualizado el 11 de diciembre de 2026 por Antigravity tras completar el **Incremento 6 (Pasarela de pagos electrónicos TDC/Débito + Comprobante, PWA iPhone 16/17 Pro Max y APK Android con Capacitor)** sobre la versión desplegada en **Incremento 4 · Fase B** y **5B/5C**. Este registro permite continuar desde Antigravity o relevar a ChatGPT / Codex sin perder avance. El chat completo se conserva en cada aplicación por separado.
 
 ## Catálogo para la presentación
 
@@ -106,10 +106,21 @@ El 26 de noviembre de 2026 se publicó y verificó en vivo **Delfi Store** sobre
   - Edge headless sobre la URL pública (`VERIFY_PROD_PASS`): móvil `390x844` y escritorio `1366x900` con `12/12` imágenes Vercel Blob cargadas, `0` rotas, `0` desbordamiento horizontal, detalle de producto correcto, login cliente (`/profile`) con bloqueo RBAC (`/admin/products` → `/`), login admin con `69` productos (`5` páginas) y `9/9` categorías, `0` errores de consola/página. Capturas en `docs/evidencias/prod/`.
   - `vercel get_runtime_errors` (`since: 1h`) → `0` errores en producción.
 
+### Incremento 6 (Pagos electrónicos TDC/Débito + PWA iOS/Android + APK Capacitor — Verificado local, pendiente `git push` a Vercel)
+El 11 de diciembre de 2026 se completaron los frentes de cobro electrónico, app web instalable y empaquetado Android sin romper SSR/NextAuth ni tocar datos previos:
+- **Migración Prisma no destructiva (`20261211120000_add_payment_metadata`):** Añadidos campos `paymentProvider`, `transactionId`, `cardBrand`, `cardLast4`, `paymentFailureReason`, `receiptNumber` e índice `Order_transactionId_idx` en PostgreSQL local (`localhost:5433`) y en Supabase Cloud (`sjscprwgrxajtxnnvweo`). Nunca se guarda número completo de tarjeta ni CVV.
+- **Pago en línea híbrido (Stripe Test Mode + Simulador realista):**
+  - Endpoints Stripe v23: `/api/payments/stripe/create-session`, `/api/payments/stripe/webhook` (verificación HMAC `stripe-signature`) y `/api/payments/stripe/verify-session`. Activo automáticamente en cuanto existan llaves `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET`.
+  - Simulador interactivo (`OnlinePaymentGateway.tsx` + `confirm-sandbox-payment.ts`) con pestaña Tarjeta Crédito/Débito (validación Luhn/vigencia/CVV solo cliente + 3 chips: Visa aprobada `4242`, rechazada `0002` con persistencia de fallo, Mastercard 3D Secure `4444` con reto OTP `123456`) y pestaña SPEI simulado, más comprobante imprimible (`PaymentReceipt.tsx`).
+- **PWA móvil (iPhone 16/17 Pro Max y Android):** Íconos PNG en `public/icons/`, `public/manifest.webmanifest` (`standalone`), `public/sw.js` (solo shell estático, sin cachear API/NextAuth/checkout ni dentro de Capacitor), `public/offline.html`, `InstallAppBanner` (`beforeinstallprompt` + guía Safari iOS), áreas seguras `env(safe-area-inset-top/bottom)` en `TopMenu` / `ShopLayout` / `MobileBottomNav` y CSP actualizada para Stripe/SW.
+- **APK Android (`output/apk/TiendaRopa-android.apk`, `3,670,480` bytes):** Capacitor 6 (`com.tiendaortiz.delfistore`, compilado con `JDK 17` porque JBR OpenJDK 25 es incompatible con Gradle 8.x), `server.url` apuntando a `https://delfi-store-nine.vercel.app`, `AndroidManifest.xml` con `INTERNET` + `<queries>` (`https`, `wa.me`, `tel`, `mailto`) e íconos adaptativos `#111111`.
+- **Verificación local E2E en `390×844` (`E2E_MOBILE_PASS`):** `npm run lint`, `tsc --noEmit`, `npm run build` (`28` rutas, `exit 0`), pruebas reales en Edge móvil (rechazo, aprobación `•••• 4242` + recibo `DS-...`, 3D Secure `•••• 4444`, cancelación con reposición de stock, `/orders`, `/admin/orders` y entrega `DELIVERED`, PWA 200, `0` errores consola/HTTP). Capturas en `docs/evidencias/inc6/`.
+
 ## Siguiente incremento concreto (Plan por incrementos — Opción 1)
 
-1. **Incrementos 1 a 4 (Fase A y Fase B pública en `https://delfi-store-nine.vercel.app`), 5A, 5B y 5C (Actividad 16 DOCX/PDF):** **COMPLETADOS el 26 de noviembre de 2026**.
-2. **Recuperaciones U2–U4 (Actividades 07–13) / Unidad VI:** Actualizar o generar entregables académicos pendientes o añadir el enlace público en la documentación según indique el alumno.
+1. **Incrementos 1 a 5C y 6 (código, migración BD, pruebas móviles `390×844` y APK local):** **COMPLETADOS el 11 de diciembre de 2026** (en local sin commit/push esperando confirmación del alumno).
+2. **Publicar Incremento 6 en Vercel (previa confirmación del usuario):** Realizar `git commit` + despliegue en `https://delfi-store-nine.vercel.app` (y opcionalmente añadir llaves de Stripe Test Mode en Vercel + `.env`).
+3. **Residencia Profesional / Titulación:** Preparar Anteproyecto de Residencia Profesional o entregables pendientes según indique el alumno.
 
 ## Generación de documentos y revisión
 

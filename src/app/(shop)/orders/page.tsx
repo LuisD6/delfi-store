@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { IoCardOutline } from "react-icons/io5";
 import { OrdersListLiveSync } from "./ui/OrdersListLiveSync";
+import { formatPaymentSummary } from "@/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -60,26 +61,33 @@ export default async function OrdersPage() {
                     {order.OrderAddress?.firstName} {order.OrderAddress?.lastName}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex items-center text-sm font-medium">
+                    <div className="flex flex-col gap-1 text-sm font-medium">
                       {order.status === "CANCELLED" ? (
-                        <span className="flex items-center text-gray-700 bg-gray-100 px-2.5 py-1 rounded-full text-xs font-bold">
+                        <span className="inline-flex w-fit items-center text-gray-700 bg-gray-100 px-2.5 py-1 rounded-full text-xs font-bold">
                           <IoCardOutline className="mr-1" />
                           Cancelada
                         </span>
                       ) : order.status === "PREPARING" ? (
-                        <span className="flex items-center text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full text-xs font-bold">
+                        <span className="inline-flex w-fit items-center text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full text-xs font-bold">
                           <IoCardOutline className="mr-1" />
                           {order.isPaid ? "Pagada · En preparación" : "En preparación"}
                         </span>
                       ) : order.isPaid ? (
-                        <span className="flex items-center text-green-700 bg-green-100 px-2.5 py-1 rounded-full text-xs font-bold">
+                        <span className="inline-flex w-fit items-center text-green-700 bg-green-100 px-2.5 py-1 rounded-full text-xs font-bold">
                           <IoCardOutline className="mr-1" />
                           Entregada y pagada
                         </span>
                       ) : (
-                        <span className="flex items-center text-red-700 bg-red-100 px-2.5 py-1 rounded-full text-xs font-bold">
+                        <span className="inline-flex w-fit items-center text-red-700 bg-red-100 px-2.5 py-1 rounded-full text-xs font-bold">
                           <IoCardOutline className="mr-1" />
                           Pendiente de pago
+                        </span>
+                      )}
+                      {(order.receiptNumber || order.cardLast4) && (
+                        <span className="text-[11px] text-neutral-500">
+                          {[formatPaymentSummary(order.cardBrand, order.cardLast4), order.receiptNumber]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </span>
                       )}
                     </div>

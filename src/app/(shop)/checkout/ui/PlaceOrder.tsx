@@ -41,8 +41,8 @@ const PAYMENT_OPTIONS: Array<{
   },
   {
     id: "ONLINE",
-    title: "Tarjeta de débito en línea (Modo Prueba Sandbox)",
-    subtitle: "Simulación académica segura para probar pago en línea sin cargo real.",
+    title: "Pago en línea (Tarjeta Crédito / Débito o SPEI)",
+    subtitle: "Pasarela electrónica segura (Stripe Test Mode o Simulador realista con comprobante).",
   },
 ];
 

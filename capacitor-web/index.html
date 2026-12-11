@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Delfi Store</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #111111;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .box {
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+    }
+    .logo {
+      display: inline-flex;
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      background: #ffffff;
+      color: #111111;
+      font-weight: 900;
+      font-size: 32px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+    p { font-size: 14px; color: #d4d4d8; line-height: 1.5; margin-bottom: 20px; }
+    button {
+      width: 100%;
+      min-height: 46px;
+      border: 0;
+      border-radius: 9999px;
+      background: #ffffff;
+      color: #111111;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main class="box">
+    <div class="logo">D</div>
+    <h1>Delfi Store</h1>
+    <p>Conectando con la tienda en Tlapa de Comonfort. Si no hay señal, revisa tu conexión e intenta de nuevo.</p>
+    <button type="button" onclick="window.location.replace('https://delfi-store-nine.vercel.app')">
+      Reintentar
+    </button>
+  </main>
+</body>
+</html>
