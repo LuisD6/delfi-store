@@ -45,7 +45,7 @@ export const MobileBottomNav = () => {
       aria-label="Navegación móvil"
       className="print:hidden sm:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-neutral-200 bg-white/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="grid grid-cols-5 min-h-[60px]">
+      <div className="grid grid-cols-5 h-[60px]">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active =

@@ -42,13 +42,13 @@ export const Sidebar = () => {
     <div>
       {/* Background black */}
       {isSideMenuOpen && (
-        <div className="fixed top-0 left-0 w-screen h-screen z-10 bg-black opacity-30" />
+        <div className="fixed top-0 left-0 w-screen h-screen z-40 bg-black opacity-30" />
       )}
 
       {/* Blur */}
       {isSideMenuOpen && (
         <div
-          className="fade-in fixed top-0 left-0 w-screen h-screen z-10 backdrop-filter backdrop-blur-sm"
+          className="fade-in fixed top-0 left-0 w-screen h-screen z-40 backdrop-filter backdrop-blur-sm"
           onClick={closeMenu}
         />
       )}
@@ -56,17 +56,20 @@ export const Sidebar = () => {
       {/* Sidemenu */}
       <nav
         className={clsx(
-          "fixed p-5 right-0 top-0 w-full max-w-[360px] sm:max-w-[440px] h-screen bg-white z-20 shadow-2xl transform transition-all duration-300 overflow-y-auto",
+          "fixed px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))] right-0 top-0 w-full max-w-[360px] sm:max-w-[440px] h-[100dvh] bg-white z-50 shadow-2xl transform transition-all duration-300 overflow-y-auto",
           {
             "translate-x-full": !isSideMenuOpen,
           }
         )}
       >
-        <IoCloseOutline
-          size={50}
-          className="absolute top-5 right-5 cursor-pointer"
+        <button
+          type="button"
+          aria-label="Cerrar menú"
           onClick={closeMenu}
-        />
+          className="absolute top-[calc(0.75rem+env(safe-area-inset-top))] right-4 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-neutral-800 hover:bg-neutral-100"
+        >
+          <IoCloseOutline size={32} />
+        </button>
 
         {/* Input de Búsqueda */}
         <div className="relative mt-14">

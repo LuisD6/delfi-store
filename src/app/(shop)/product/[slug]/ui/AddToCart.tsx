@@ -64,7 +64,7 @@ export const AddToCart = ({ product }: Props) => {
   return (
     <>
       {showNotification && (
-        <div className="fixed bottom-32 sm:bottom-6 right-4 sm:right-6 bg-white/95 backdrop-blur-md border border-green-200 shadow-2xl p-3.5 rounded-xl flex items-center gap-3 z-50 fade-in">
+        <div className="fixed bottom-[calc(8.75rem+env(safe-area-inset-bottom))] sm:bottom-6 left-4 right-4 sm:left-auto sm:right-6 bg-white/95 backdrop-blur-md border border-green-200 shadow-2xl p-3.5 rounded-xl flex items-center gap-3 z-50 fade-in">
           <div className="bg-green-600 text-white rounded-full p-1.5">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
@@ -160,7 +160,7 @@ export const AddToCart = ({ product }: Props) => {
       </a>
 
       {/* Barra fija inferior móvil arriba de MobileBottomNav */}
-      <div className="sm:hidden fixed bottom-16 left-0 right-0 z-20 border-t border-neutral-200 bg-white/95 backdrop-blur px-4 py-2.5 flex items-center justify-between gap-3">
+      <div className="print:hidden sm:hidden fixed bottom-[calc(60px+env(safe-area-inset-bottom))] left-0 right-0 z-20 border-t border-neutral-200 bg-white/95 backdrop-blur-md px-4 py-2.5 flex items-center justify-between gap-3 shadow-[0_-4px_14px_rgba(0,0,0,0.06)]">
         <div>
           <p className="text-[10px] uppercase text-neutral-500 font-semibold">Precio local</p>
           <p className="text-base font-extrabold text-neutral-950">
@@ -171,7 +171,7 @@ export const AddToCart = ({ product }: Props) => {
           type="button"
           disabled={isOutOfStock}
           onClick={addToCart}
-          className="btn-primary flex-1 py-2.5 px-4 text-sm font-bold rounded-full disabled:bg-neutral-300 disabled:text-neutral-500"
+          className="btn-primary flex-1 min-h-[44px] py-2.5 px-4 text-sm font-bold rounded-full disabled:bg-neutral-300 disabled:text-neutral-500"
         >
           {isOutOfStock ? "Agotado" : "Agregar al carrito"}
         </button>

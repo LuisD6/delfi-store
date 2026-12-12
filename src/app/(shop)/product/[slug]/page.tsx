@@ -43,7 +43,7 @@ export default async function ProductPage({ params }: Props) {
   const relatedProducts = candidates.filter((p) => p.id !== product.id).slice(0, 4);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-0 pt-4 pb-20 sm:pb-12">
+    <div className="max-w-6xl mx-auto px-4 sm:px-0 pt-4 pb-28 sm:pb-12">
       {/* Breadcrumb minimalista */}
       <nav aria-label="Ruta del producto" className="text-xs text-neutral-500 mb-4 flex items-center gap-2">
         <Link href="/" className="hover:text-neutral-900 hover:underline">
@@ -100,7 +100,7 @@ export default async function ProductPage({ params }: Props) {
 
           <div className="mt-4 rounded-xl bg-neutral-50 border border-neutral-100 p-3.5 text-xs text-neutral-600 space-y-1">
             <p className="font-semibold text-neutral-900">Entrega en Tlapa de Comonfort y alrededores</p>
-            <p>• Efectivo contraentrega, transferencia SPEI o terminal al recibir.</p>
+            <p>• Pago en línea con tarjeta, efectivo contraentrega, transferencia SPEI o terminal al recibir.</p>
             <p>• Cambios sujetos a disponibilidad en tienda local.</p>
           </div>
         </div>
