@@ -1,5 +1,20 @@
 # Bitácora entre herramientas
 
+## 12 de diciembre de 2026 Antigravity — Hotfix iPhone 17/Android (`4e16e66` → `dpl_9BKzuQnBfFvnTJZNbgTreh4ids8g`) + Informe Omnicanal
+
+Tras la primera prueba real del alumno en Stripe desde su **iPhone 17** y su reporte visual de traslape inferior en ficha de producto, se corrigió el cálculo de `safe-area-inset` y jerarquía `z-index`, se redesplegó a producción (`READY`) y se redactó el informe integral sobre creación y operación de un e-commerce omnicanal con tienda física, almacén y facturación CFDI 4.0.
+
+- **Cambios en código (`4e16e66`, 4 archivos):**
+  - `src/components/ui/mobile-nav/MobileBottomNav.tsx`: fijada altura exacta `h-[60px]` en el grid interno + `env(safe-area-inset-bottom)`.
+  - `src/app/(shop)/product/[slug]/ui/AddToCart.tsx`: barra móvil fija reposicionada a `bottom-[calc(60px+env(safe-area-inset-bottom))]` (`min-h-[44px]`), toast `bottom-[calc(8.75rem+env(safe-area-inset-bottom))]`.
+  - `src/app/(shop)/product/[slug]/page.tsx`: `pb-28` en móvil y mención de pago en línea con tarjeta.
+  - `src/components/ui/sidebar/Sidebar.tsx`: backdrop `z-40`, drawer `z-50`, `h-[100dvh]`, padding `env(safe-area-inset-top/bottom)` y botón de cierre accesible sobre la Dynamic Island.
+- **Verificación local y en producción (`dpl_9BKzuQnBfFvnTJZNbgTreh4ids8g`):**
+  - `npm run lint` (`0` warnings/errors), `npx tsc --noEmit --incremental false` (`0` errors) y `npm run build` (`exit 0`, `28` rutas).
+  - En vivo sobre `https://delfi-store-nine.vercel.app`: `GET /api/health` (`200`), `GET /product/3d_large_wordmark_pullover_hoodie` (`200`, `has_safe_area: True`).
+  - Observación de `vercel get_runtime_errors` sobre el deploy previo `dpl_9qrnMviyYdXLtyaYWDC59BV2hzk3` tras la prueba real de Stripe: 2 eventos `StripeSignatureVerificationError` en `/api/payments/stripe/webhook` (el pedido se acreditó correctamente vía `verify-session`; queda avisado al alumno cotejar `STRIPE_WEBHOOK_SECRET` en Vercel contra `whsec_...` del endpoint en Stripe).
+- **Entregable de investigación:** Creado artifact `informe_ecommerce_omnicanal_completo.md` cubriendo arquitectura omnicanal, apps móviles (PWA/Capacitor/React Native + costos/reglas App Store y Play Store), SKU/Kardex/reservas TTL, integración física POS/hardware/bodegas, pasarelas México, logística Skydropx/Envia, SAT (RESICO/CFDI 4.0/Facturapi), PROFECO/LFPDPPP, costos y hoja de ruta en 5 fases.
+
 ## 12 de diciembre de 2026 Antigravity — Despliegue en vivo de Incremento 6 (`dpl_9qrnMviyYdXLtyaYWDC59BV2hzk3` · `https://delfi-store-nine.vercel.app`)
 
 Tras configurar el alumno sus llaves de Stripe Test Mode (`NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`) en Vercel (`delfi-store`) y reconectar `vercel-plugin`, se desplegó el Incremento 6 (`126` archivos) a producción y se verificó en vivo con `0` errores.
