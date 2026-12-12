@@ -1,5 +1,19 @@
 # Bitácora entre herramientas
 
+## 12 de diciembre de 2026 Antigravity — Despliegue en vivo de Incremento 6 (`dpl_9qrnMviyYdXLtyaYWDC59BV2hzk3` · `https://delfi-store-nine.vercel.app`)
+
+Tras configurar el alumno sus llaves de Stripe Test Mode (`NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`) en Vercel (`delfi-store`) y reconectar `vercel-plugin`, se desplegó el Incremento 6 (`126` archivos) a producción y se verificó en vivo con `0` errores.
+
+- **Despliegue Vercel (`delfi-store`, `prj_bU7v9xUUgi4aAdsthXCHNA7YdxRL`):**
+  - Deployment `dpl_9qrnMviyYdXLtyaYWDC59BV2hzk3` en estado **`READY`** (`target: production`, región `iad1`) con alias **`https://delfi-store-nine.vercel.app`** (`aliasError: null`).
+- **Comprobaciones en vivo sobre `https://delfi-store-nine.vercel.app`:**
+  - `GET /api/health` → `200 {"status":"ok","database":"connected"}`.
+  - `GET /` → `200` con CSP activa (`js.stripe.com`, `worker-src 'self'`, `manifest-src 'self'`).
+  - PWA: `GET /manifest.webmanifest` (`200`, `display=standalone`, `3` íconos), `GET /sw.js` (`200`), `GET /offline.html` (`200`), `/icons/icon-192.png` / `/icons/icon-512.png` / `/icons/apple-touch-icon.png` / `/imgs/delfi-placeholder.png` (`200`).
+  - Rutas Stripe: `POST /api/payments/stripe/create-session` sin sesión → `401`; `POST /api/payments/stripe/webhook` sin firma → `400 {"error":"Firma stripe-signature faltante"}` (confirma variables Stripe activas).
+  - `vercel get_runtime_errors` (`since: 1h`) → `No runtime errors found`.
+- **Siguiente paso sugerido:** Pruebas presenciales del usuario desde MacBook, iPhone (PWA Safari) y celular Android (APK ya en Drive, carga automáticamente esta versión sin reinstalar), y posterior trabajo en entregables académicos / Residencia Profesional.
+
 ## 11 de diciembre de 2026 Antigravity — Commit `a27571b` (Incremento 6) + APK en Google Drive
 
 Se consolidó el Incremento 6 en Git (`main`) y se subió el instalador Android a Google Drive privado del alumno (`casarezortiz@gmail.com`). El despliegue hacia Vercel queda pausado en espera de que el usuario vuelva a iniciar sesión en `vercel-plugin` desde el chat.
