@@ -20,6 +20,14 @@ body {
   body {
     background: #ffffff !important;
   }
+  nav,
+  footer,
+  .print-hide {
+    display: none !important;
+  }
+  table {
+    box-shadow: none !important;
+  }
   #delfi-receipt {
     border-color: #d4d4d8 !important;
     box-shadow: none !important;

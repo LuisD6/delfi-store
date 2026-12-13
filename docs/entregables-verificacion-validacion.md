@@ -1,6 +1,6 @@
 # Delfi Store | Entregables de Verificación y Validación
 
-Revisión del curso ISC-1205, grupo 9.º A, el 4 de noviembre de 2026. Las consignas de Moodle determinan los productos a entregar. El temario describe el contenido académico. El diseño técnico de Delfi Store es la fuente de trabajo para preparar los entregables del proyecto.
+Revisión del curso ISC-1205, grupo 9.º A, actualizada el 12 de diciembre de 2026. Las consignas de Moodle determinan los productos a entregar. El temario describe el contenido académico. El diseño técnico de Delfi Store es la fuente de trabajo para preparar los entregables del proyecto.
 
 ## Tema II · Pruebas
 
@@ -55,16 +55,24 @@ El diagrama entidad-relación mostrará las entidades y cardinalidades del negoc
 
 ## Tema V · Implementación
 
-| Actividad | Entregable de Moodle | Aplicación a Delfi Store |
+Estado verificado en Moodle el 12 de diciembre de 2026 (`Evaluación V` no existe en el curso ni en la tabla de calificaciones):
+
+| Actividad | Entregable de Moodle | Estado y aplicación a Delfi Store |
 | --- | --- | --- |
-| [14 · Pruebas](https://moodle.itsm-tlapa.edu.mx/mod/assign/view.php?id=81199) | Valor 30%. Fecha límite visible: 13 de noviembre de 2026, 23:59. | Pruebas de implementación sobre la aplicación local y registro de resultados. |
-| [15 · Validación de GUI, funcionalidad, performance y seguridad](https://moodle.itsm-tlapa.edu.mx/mod/assign/view.php?id=81200) | PDF individual, 30%. Nombre `Apellido_Nombre_U5_Act_15`. Fecha límite: 13 de noviembre de 2026, 23:59. | Análisis con OWASP ZAP 2.17.0, verificación de las 8 situaciones de seguridad, correcciones en Next.js/Prisma, re-escaneo, pruebas de regresión y reporte en [actividad-15-seguridad.md](actividad-15-seguridad.md) y `Casarez_JoseLuis_U5_Act_15.pdf`. |
-| [16 · Proyecto](https://moodle.itsm-tlapa.edu.mx/mod/assign/view.php?id=81201) | Valor 40%. Fecha límite visible: 20 de noviembre de 2026, 23:59. | Consolidación de implementación y entregables del proyecto Delfi Store. |
-| [Evaluación V](https://moodle.itsm-tlapa.edu.mx/mod/assign/view.php?id=81202) | PDF con evaluación escaneada, 30%. Nombre `Apellido_Nombre_Eva_V`. | Aceptación de entregas en Moodle a partir del 21 de noviembre de 2026, 00:00 (cierre el 5 de diciembre de 2026). |
+| [14 · Pruebas](https://moodle.itsm-tlapa.edu.mx/mod/assign/view.php?id=81199) | Valor 30%. Fecha límite visible: 13 de noviembre de 2026, 23:59. | Calificada: `21.00 / 30.00` (11 dic 2026). Caso práctico Sistema de control de inventario (`Casarez_JoseLuis_U5_Act_14.pdf`). |
+| [15 · Validación de GUI, funcionalidad, performance y seguridad](https://moodle.itsm-tlapa.edu.mx/mod/assign/view.php?id=81200) | PDF individual, 30%. Nombre `Apellido_Nombre_U5_Act_15`. Fecha límite: 13 de noviembre de 2026, 23:59. | Archivo `Casarez_JoseLuis_U5_Act_15.pdf` subido el 13 nov en estado **Borrador (no enviado)** (`0.00 / 30.00` el 11 dic). Análisis OWASP ZAP 2.17.0, 8 situaciones de seguridad, correcciones y regresión en [actividad-15-seguridad.md](actividad-15-seguridad.md). |
+| [16 · Proyecto](https://moodle.itsm-tlapa.edu.mx/mod/assign/view.php?id=81201) | Valor 40% (`30%` en ficha, rango `0–40`). Fecha límite visible: 20 de noviembre de 2026, 23:59. | Sin intento en Moodle (`0.00 / 40.00` el 11 dic). Expediente generado localmente y en OneDrive (`Casarez_JoseLuis_U5_Act_16.docx/.pdf`, 26 nov 2026). |
 
 ## Tema VI · Validación y logística de pruebas
 
-Al revisar Moodle el 13 de noviembre de 2026, la sección **Tema VI. Validación y logística de pruebas** mostraba el estado no disponible para el grupo. Del temario se anticipa cubrir aceptación del cliente, entrega, cierre, monitoreo, gestión de cambios y seguimiento de defectos cuando el docente habilite las consignas.
+Consignas verificadas en Moodle (`https://moodle.itsm-tlapa.edu.mx/course/view.php?id=2319&section=8`) el **12 de diciembre de 2026**. Cierre de las cuatro actividades: **sábado 19 de diciembre de 2026, 23:59**. Entrega confirmada por el alumno: **individual** (`José Luis Casarez Ortiz · S22120015`) en PDF + DOCX editable y paquete final en USB/Drive.
+
+| Actividad | Entregable de Moodle | Consigna verificada |
+| --- | --- | --- |
+| [17 · Caso práctico de pruebas y aceptación del cliente](https://moodle.itsm-tlapa.edu.mx/mod/assign/view.php?id=81205) | Valor 30% (rango `0–20` en libro de calificaciones). Formato PDF, equipo hasta 3 (entrega individual confirmada por el alumno). Nombre `Casarez_JoseLuis_U6_Act_17`. | Expediente técnico integral de pruebas sobre Delfi Store: portada oficial, descripción, ficha técnica, plan de pruebas, requerimientos evaluados, casos diseñados, evidencias, **caja negra** (10 pruebas + reto límites), **caja blanca** (revisión de lógica y cobertura de ramas), **base de datos** (integridad + respaldo/restauración), **seguridad** (8 pruebas + OWASP ZAP), **rendimiento y estrés**, **usabilidad y compatibilidad**, **recuperación y confiabilidad**, reportes de defectos (`DEF-001`…), matriz de resultados (`% aprobación`), dictamen final, conclusiones/recomendaciones y **8 preguntas de análisis y reflexión**. |
+| [18 · Plan de entrega del proceso de pruebas y cierre formal](https://moodle.itsm-tlapa.edu.mx/mod/assign/view.php?id=81206) | Valor 30% (rango `0–20`). Formato PDF, individual. Nombre `Casarez_JoseLuis_U6_Act_18`. | Plan de entrega (objetivos, alcance probado, evidencias, métricas y conformidades), sección **Cierre del proyecto** (lecciones aprendidas, resultados clave, evidencia de cumplimiento de criterios de éxito) y formato de **Acta de cierre** para aprobación del cliente/evaluador. |
+| [19 · Software](https://moodle.itsm-tlapa.edu.mx/mod/assign/view.php?id=81207) | Valor 40% (rango `0–40`). Formato PDF, individual. Nombre `Casarez_JoseLuis_U6_Act_19`. Adjunto oficial: `CHEK_LISK.pdf`. | Presentar el software de manera presencial **finalizado al 100% (verificado y validado)** acompañado de evidencias y la lista oficial **`CHEK_LISK.pdf`** (50 criterios distribuidos en bloques A–F: `1.1–1.10` Funcionalidad, `2.1–2.8` Interfaz y facilidad de uso, `3.1–3.8` Seguridad, `4.1–4.8` Rendimiento y funcionamiento, `5.1–5.8` Base de datos e información, `6.1–6.8` Documentación y mantenimiento). |
+| [20 · Proyecto](https://moodle.itsm-tlapa.edu.mx/mod/assign/view.php?id=81208) | Valor 30% (rango `0–20`). Formato PDF, individual. Nombre `Casarez_JoseLuis_U6_Act_20`. | Documentación final de **18 secciones**: Portada, Introducción, Índice, Planteamiento del problema, Objetivo general, Objetivos específicos, Justificación, Diagrama de caso de uso, Diagrama entidad-relación, Diagrama relacional, Diagrama de estado, **Diagrama de colaboración**, **Diagrama de secuencia**, Cronograma de actividades, Costo del software, Pantallas y código del proyecto, **Manual técnico** y **Manual de usuario**. |
 
 ## Orden de preparación propuesto
 

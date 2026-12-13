@@ -2,6 +2,7 @@ import { getPaginatedOrders } from "@/actions";
 import { Title } from "@/components";
 import { redirect } from "next/navigation";
 import { OrdersListLiveSync } from "@/app/(shop)/orders/ui/OrdersListLiveSync";
+import { OrdersReportBar } from "./ui/OrdersReportBar";
 import { OrdersTable } from "./ui/OrdersTable";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +19,9 @@ export default async function OrdersAdminPage() {
       <OrdersListLiveSync />
       <Title title="Todas las Órdenes" subtitle="Administración y despacho de compras en Tlapa de Comonfort" />
 
-      <div className="mt-5">
+      <OrdersReportBar orders={orders} />
+
+      <div className="mt-4">
         <OrdersTable orders={orders} />
       </div>
     </div>

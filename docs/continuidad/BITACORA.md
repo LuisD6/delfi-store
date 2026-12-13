@@ -1,5 +1,25 @@
 # Bitácora entre herramientas
 
+## 12 de diciembre de 2026 (noche) Antigravity — Incremento 7 (Cierre técnico 50/50 `CHEK_LISK.pdf` + Batería real de pruebas Tema VI)
+
+Confirmado por el alumno cerrar primero la materia ISC-1205 del MTI. Raúl Cruz Romero de forma individual (manteniendo el caso académico **Tienda Ortiz / Delfi Store**), se inspeccionó Moodle (`Tema VI` abierto hasta el 19 dic 2026 + adjunto oficial `CHEK_LISK.pdf`), se implementaron las funcionalidades faltantes para cubrir `50/50` criterios y se ejecutó toda la batería de pruebas empíricas para alimentar los entregables de Tema VI.
+
+- **Consignas y archivos creados/modificados:**
+  - `docs/entregables-verificacion-validacion.md`: actualizado con estado verificado en Moodle (12 dic) para Tema V y consignas completas de `Act. 17`, `Act. 18`, `Act. 19` (`CHEK_LISK.pdf`) y `Act. 20`.
+  - `src/app/api/admin/reports/orders-csv/route.ts` (nuevo): descarga CSV UTF-8 BOM protegida (`401`/`403` admin, `no-store`) con escape contra fórmula CSV injection.
+  - `src/app/api/admin/backup/route.ts` (nuevo): descarga respaldo JSON protegido (`401`/`403` admin, `no-store`) de categorías, zonas, productos/imágenes, usuarios (sin `password`) y órdenes.
+  - `src/app/(shop)/admin/orders/ui/OrdersReportBar.tsx` (nuevo), `src/app/(shop)/admin/orders/page.tsx` y `src/app/globals.css`: resumen numérico de ventas/estados, exportación CSV/JSON e impresión limpia `@media print`.
+  - `scripts/db-backup.ps1` y `scripts/db-restore.ps1` (nuevos): respaldo SQL con `pg_dump` y restauración verificada con `psql` + guardia contra hosts remotos (`supabase`/`neon`).
+- **Comprobaciones, comandos y resultados reales (`docs/evidencias/inc7/resultados_pruebas_inc7.json`):**
+  - `npm run lint` (`0` errores/advertencias), `npx tsc --noEmit --incremental false` (`0` errores), `npm run build` (`exit 0`, `30` rutas incluyendo `/api/admin/reports/orders-csv` y `/api/admin/backup`).
+  - **Caja Blanca (`npx tsx`, 19/19 PASS):** `payment-helpers.ts` (`11/11` grupos de ramas) + `applyOrderStatusTransition` (`8/8` ramas con doble cancelación concurrente y reposición atómica de stock).
+  - **Respaldo y Restauración SQL:** `scripts/db-backup.ps1` generó `57,117` bytes (`SHA256: 5555A32A4318F5B1B20EB3773980E0EEF0D5AD1F398F64FE5F111CE8A0159BB9`); restaurado en `delfi_restore_test` vía `scripts/db-restore.ps1` con paridad exacta **9/9 tablas (`User=2`, `Category=9`, `Product=69`, `ProductImage=125`, `DeliveryZone=16`, `UserAddress=1`, `Order=5`, `OrderItem=6`, `OrderAddress=5`)** y limpieza posterior.
+  - **Recuperación controlada (`test_recovery_inc7.mjs`):** Arranque `726 ms`, interrupción `SIGKILL`, caída confirmada y recuperación en `508 ms` con `100%` paridad de las `9` tablas.
+  - **E2E Edge CDP (`verify_inc7_e2e.mjs`):** Caja Negra `11/11 PASS` (`BN-01..BN-10` + reto XSS/SQLi/límites), Seguridad `8/8 PASS` (`401` sin sesión, rechazo de clave, RBAC `403`, cookie `HttpOnly` JWT, XSS/SQLi neutralizado, **IDOR `403`**, webhook controlado `503` local / `400` prod / `404`, cabeceras HTTPS en `https://delfi-store-nine.vercel.app`), Usabilidad Multi-Viewport `4/4 PASS` (`390×844` sin traslape ni overflow, `768×1024`, `1366×900`), `0` errores HTTP 5xx inesperados. Capturas guardadas en `docs/evidencias/inc7/01_admin_reporte_ordenes.png` a `05_desktop_1366_admin_products.png` (inspeccionadas visualmente).
+  - **Benchmark y estrés (`bench_inc7.mjs`):** `580` peticiones locales (`Normal` 1x, `Bajo` 5x, `Medio` 20x, `Alto` 40x) + `10` peticiones a producción Vercel con **100% éxito (`0` errores)**. Destacados: `/api/health` Normal `1.72 ms` (`579.19 req/s`), Alto 40 concurrentes `27.66 ms` (`1303.92 req/s`); SSR `/` Normal `60.66 ms`, Alto 40 concurrentes `284.59 ms` (`139.81 req/s`); Producción Vercel `/` `245.57 ms` (`p95 280.81 ms`).
+- **Cierre de servicios y BD:** Conteos verificados iguales al estado base (`Order=5`, `Product=69`, `User=2`), Next.js (`task-2456`) y PostgreSQL 17 (`task-2429`) detenidos sin procesos escuchando en `3000` ni `5433`.
+- **Siguiente paso:** Ejecutar **Incremento 8** (generación de documentos editables DOCX + PDF para **Tema VI**: Actividades 17, 18, 19 y 20 con portada oficial ITSM y verificación visual de paginación).
+
 ## 12 de diciembre de 2026 Antigravity — Hotfix iPhone 17/Android (`4e16e66` → `dpl_9BKzuQnBfFvnTJZNbgTreh4ids8g`) + Informe Omnicanal
 
 Tras la primera prueba real del alumno en Stripe desde su **iPhone 17** y su reporte visual de traslape inferior en ficha de producto, se corrigió el cálculo de `safe-area-inset` y jerarquía `z-index`, se redesplegó a producción (`READY`) y se redactó el informe integral sobre creación y operación de un e-commerce omnicanal con tienda física, almacén y facturación CFDI 4.0.

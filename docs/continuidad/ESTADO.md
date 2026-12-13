@@ -1,6 +1,6 @@
 # Estado compartido de Delfi Store
 
-Actualizado el 11 de diciembre de 2026 por Antigravity tras completar el **Incremento 6 (Pasarela de pagos electrónicos TDC/Débito + Comprobante, PWA iPhone 16/17 Pro Max y APK Android con Capacitor)** sobre la versión desplegada en **Incremento 4 · Fase B** y **5B/5C**. Este registro permite continuar desde Antigravity o relevar a ChatGPT / Codex sin perder avance. El chat completo se conserva en cada aplicación por separado.
+Actualizado el 12 de diciembre de 2026 por Antigravity tras completar el **Incremento 7 (Cierre técnico 50/50 de `CHEK_LISK.pdf` + Batería real integral de pruebas para Tema VI)** sobre la base desplegada en **Incremento 6** y el hotfix móvil `4e16e66`. Este registro permite continuar desde Antigravity o relevar a ChatGPT / Codex sin perder avance. El chat completo se conserva en cada aplicación por separado.
 
 ## Catálogo para la presentación
 
@@ -14,15 +14,14 @@ El checkout separado para la publicación está en `tmp/delfi-demo-academica`. S
 
 Prioridad #1 confirmada por el alumno el 26 de noviembre de 2026: terminar la aplicación full-stack **Delfi Store (`04-tienda-ropa`)** 100% funcional en celular (responsive) y computadora, desplegarla en línea para revisión del docente MTI. Raúl Cruz Romero y producir la documentación/evidencias requeridas en DOCX editable con portada oficial (priorizando **Actividad 16** y atendiendo después las recuperaciones de Unidad II, III y IV que confirme el docente). Cliente: Tienda Ortiz, representada por Zoila Ortiz. Alumno: José Luis Casarez Ortiz, S22120015, noveno semestre A.
 
-## Estado verificado en Moodle (25 de noviembre de 2026)
+## Estado verificado en Moodle (12 de diciembre de 2026)
 
-- **Calificadas:** Act. 01 (`8.00/10`), Act. 02 (`10.00/20`), Act. 03 (`10.00/20`), Evaluación Tema II (`30.00/30`).
-- **Enviadas sin calificar:** Act. 04, Act. 11, Act. 14.
-- **En borrador sin enviar en Moodle:** Act. 15 (`Casarez_JoseLuis_U5_Act_15.pdf`, subido el 13 nov sin confirmar envío).
-- **Listas en local sin subir:** Act. 05 y Act. 06 en `output/unidad-02/revision-portada/`.
-- **Abiertas a tiempo:** Evaluación IV (cierra **27 nov 2026, 23:59**, sin instrucciones visibles en Moodle) y Evaluación V (cierra **5 dic 2026, 23:59**).
-- **Retrasadas sin intento:** Act. 07, 08, 09, Evaluación III, Act. 10, 12, 13 y **Act. 16** (venció **20 nov 2026**, prioridad principal de este proyecto).
-- **Sección oculta:** Tema VI (Validación y logística de pruebas) aún no está disponible.
+- **Calificadas:** Act. 01 (`8.00/10`), Act. 02 (`10.00/20`), Act. 03 (`10.00/20`), Evaluación Tema II (`30.00/30`), Act. 04 (`16.00/20`), Evaluación III (`28.00/40`), Act. 11 (`16.00/20`), Evaluación IV (`14.00/20`), Act. 14 (`21.00/30`).
+- **En borrador sin enviar en Moodle:** Act. 15 (`Casarez_JoseLuis_U5_Act_15.pdf`, subido el 13 nov sin envío final; figura `0.00/30` el 11 dic).
+- **Listas en local / OneDrive sin subir a Moodle:** Act. 05 (`Casarez_JoseLuis_U2_Act_05.docx/.pdf`), Act. 06 (`Casarez_JoseLuis_U2_Act_06.docx/.pdf`), Act. 16 (`Casarez_JoseLuis_U5_Act_16.docx/.pdf`, figura `0.00/40` el 11 dic).
+- **Retrasadas con `0.00` en Moodle (recuperación planificada en Incremento 9):** Act. 07, 08, 09, 10, 12, 13.
+- **Tema VI abierto y a tiempo (cierra sábado 19 de diciembre de 2026, 23:59 — planificado en Incremento 8):** Act. 17 (`Caso práctico de pruebas y aceptación del cliente`, 30%), Act. 18 (`Plan de entrega del proceso de pruebas y cierre formal`, 30%), Act. 19 (`Software` presencial 100% + `CHEK_LISK.pdf`, 40%) y Act. 20 (`Proyecto` completo de 18 secciones, 30%). Entrega confirmada por el alumno: **individual** y respaldo en **USB / Google Drive**.
+- *(Nota: el lunes 14 de diciembre de 2026 a las 12:00 h el alumno asiste a la plática de inducción de Residencias Profesionales del ITSM; para la materia ISC-1205 del MTI. Raúl Cruz Romero se mantiene el caso académico acordado **Tienda Ortiz / Delfi Store** sin bloquearse por cliente comercial.)*
 
 ## Decisiones confirmadas
 
@@ -120,10 +119,26 @@ El 11 de diciembre de 2026 se completaron, verificaron en móvil (`390×844`), c
   - **Nota operativa detectada en prueba real del alumno (iPhone 17 + Stripe):** El pago de prueba en tarjeta se acreditó en BD al retornar (`/api/payments/stripe/verify-session`), pero en `vercel get_runtime_errors` (`since: 1h`) se detectaron 2 eventos `StripeSignatureVerificationError` en `/api/payments/stripe/webhook` — revisar que `STRIPE_WEBHOOK_SECRET` en Vercel coincida exactamente con el `whsec_...` del endpoint activo en Stripe.
   - **Hotfix UI iPhone 17 / Android (`4e16e66`, `dpl_9BKzuQnBfFvnTJZNbgTreh4ids8g`):** Corregido traslape entre la barra fija inferior de producto (`AddToCart.tsx`) y `MobileBottomNav` usando `bottom-[calc(60px+env(safe-area-inset-bottom))]`, ampliado `pb-28` en `product/[slug]/page.tsx` y subido `Sidebar.tsx` a `z-40`/`z-50` con `env(safe-area-inset-top/bottom)` para librar la Dynamic Island.
 
-## Siguiente incremento concreto (Plan por incrementos — Opción 1)
+### Incremento 7 (Cierre técnico 50/50 `CHEK_LISK.pdf` + Batería real de pruebas Tema VI — COMPLETADO)
+El 12 de diciembre de 2026 se cubrieron los criterios restantes del instrumento oficial `CHEK_LISK.pdf` (reportes/exportación `1.9` y respaldos/recuperación `3.8`, `5.8`, `4.8`) y se ejecutó la batería empírica completa para documentar **Tema VI**:
+- **Reportes administrativos y respaldo en aplicación:**
+  - `src/app/api/admin/reports/orders-csv/route.ts` (nuevo): endpoint protegido (`401`/`403` RBAC admin, `no-store`) con exportación CSV UTF-8 BOM y mitigación contra inyección de fórmulas (`=`, `+`, `-`, `@`, `\t`, `\r`).
+  - `src/app/api/admin/backup/route.ts` (nuevo): endpoint protegido (`401`/`403`, `no-store`) que exporta respaldo JSON integral excluyendo explícitamente `User.password`.
+  - `src/app/(shop)/admin/orders/ui/OrdersReportBar.tsx` + `src/app/(shop)/admin/orders/page.tsx` + `src/app/globals.css`: tarjetas métricas en tiempo real, botones táctiles (*Exportar CSV*, *Imprimir reporte*, *Respaldo JSON*) y estilos `@media print`.
+- **Respaldo y restauración PostgreSQL:** `scripts/db-backup.ps1` (`pg_dump`) y `scripts/db-restore.ps1` (`psql` + guardia anti-sobreescritura remota). Verificados generando `output/backups/delfi-store-backup-20261212-191553.sql` (`57,117` bytes, SHA-256 `5555A32...`) y restaurándolo en BD aislada `delfi_restore_test` con paridad exacta **9/9 tablas (`100%`)**.
+- **Validaciones estáticas y batería real (`docs/evidencias/inc7/resultados_pruebas_inc7.json`):**
+  - `npm run lint` (`0`), `npx tsc --noEmit --incremental false` (`0`), `npm run build` (`0`, `30` rutas).
+  - **Caja Blanca (`19/19` PASS, `100%` ramas cubiertas):** `payment-helpers.ts` (`11/11`) y `applyOrderStatusTransition` (`8/8` con doble cancelación concurrente y reposición única de stock).
+  - **Recuperación controlada ante interrupción:** Arranque `726 ms`, `SIGKILL` confirmado, recuperación `508 ms` con `100%` paridad de las `9` tablas.
+  - **Caja Negra (`11/11` PASS, BN-01..BN-10 + reto XSS/SQLi/límites), Seguridad (`8/8` PASS incluyendo IDOR `403` y cabeceras HTTPS Vercel) y Usabilidad Multi-Viewport (`390×844`, `768×1024`, `1366×900`, `0` overflow y `0` traslape en PDP móvil):** capturas en `docs/evidencias/inc7/01_admin_reporte_ordenes.png` a `05_desktop_1366_admin_products.png`.
+  - **Rendimiento y estrés (`580` peticiones locales + `10` en Vercel producción, `100%` exitosas / `0` errores):** Normal (`1` usuario) `/api/health` `1.72 ms` (`579.19 req/s`), `/` `60.66 ms`; Alto (`40` concurrentes) `/api/health` `27.66 ms` (`1303.92 req/s`), `/` `284.59 ms` (`139.81 req/s`); Producción Vercel `/` `245.57 ms` (`p95 280.81 ms`).
+  - BD local restaurada a su conteo base exacto (`Product=69`, `Category=9`, `DeliveryZone=16`, `User=2`, `Order=5`) y puertos `3000`/`5433` cerrados limpiamente.
 
-1. **Incremento 6 + Hotfix UI móvil iPhone/Android:** **COMPLETADOS y EN VIVO** (`https://delfi-store-nine.vercel.app`, `dpl_9BKzuQnBfFvnTJZNbgTreh4ids8g`). Entregado además informe integral de arquitectura y negocio omnicanal (`informe_ecommerce_omnicanal_completo.md`).
-2. **Revisión rápida de `STRIPE_WEBHOOK_SECRET` en Vercel + decisión de siguiente etapa:** Verificar coincidencia exacta del `whsec_...` en Vercel, probar en iPhone/Android la vista corregida de producto, y definir con el alumno el siguiente alcance (Residencia Profesional vs evolución comercial con SKUs/POS/CFDI 4.0).
+## Siguiente incremento concreto (Plan por incrementos — Cierre ISC-1205)
+
+1. **Incremento 8 (Siguiente turno inmediato):** Generar en DOCX editable + PDF exportado vía Word COM (con revisión visual completa de paginación y portada oficial ITSM) las **4 actividades de Tema VI** antes del cierre (**19 dic 2026**): `Casarez_JoseLuis_U6_Act_17`, `Act_18`, `Act_19` (incluyendo evidencia para `CHEK_LISK.pdf` 50/50) y `Act_20` (18 secciones con diagramas de colaboración, secuencia, manual técnico y de usuario), copiándolas en `output/unidad-06/` y OneDrive `UNIDAD 6\`.
+2. **Incremento 9 (Posterior):** Elaborar documentos de recuperación de **Tema III** (`Act. 07, 08, 09`) y **Tema IV** (`Act. 10, 12, 13`) + armar paquete integral ordenado para entrega en **USB** y **Google Drive** (con `Act. 05, 06, 15, 16, 17–20` + APK Android) y preparar demostración presencial final.
+*(Nota operativa pendiente antes de defensa presencial: opcionalmente redesplegar Incremento 7 a Vercel si se quiere mostrar `/admin/orders` CSV/Respaldo en vivo desde producción, además de local.)*
 
 ## Generación de documentos y revisión
 

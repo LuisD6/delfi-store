@@ -1,0 +1,700 @@
+{
+  "project": "Delfi Store (Tienda Ortiz)",
+  "increment": "Incremento 7 — Cierre técnico CHEK_LISK + Batería de pruebas Tema VI",
+  "executedAt": "2026-12-13T01:21:22.342Z",
+  "whiteBox": {
+    "executedAt": "2026-12-13T01:15:44.717Z",
+    "totalCases": 19,
+    "passedCases": 19,
+    "failedCases": 0,
+    "branchCoveragePercent": 100,
+    "cases": [
+      {
+        "id": "WB-PH-01",
+        "target": "payment-helpers.onlyDigits",
+        "branch": "Elimina caracteres no numéricos",
+        "passed": true,
+        "detail": "onlyDigits(\"4242-ab 42/42\") => \"42424242\""
+      },
+      {
+        "id": "WB-PH-02",
+        "target": "payment-helpers.detectCardBrand",
+        "branch": "Rama Visa (^4)",
+        "passed": true,
+        "detail": "detectCardBrand('424242') => 'visa'"
+      },
+      {
+        "id": "WB-PH-03",
+        "target": "payment-helpers.detectCardBrand",
+        "branch": "Rama Mastercard (^51-55)",
+        "passed": true,
+        "detail": "detectCardBrand('555544') => 'mastercard'"
+      },
+      {
+        "id": "WB-PH-04",
+        "target": "payment-helpers.detectCardBrand",
+        "branch": "Rama Mastercard rango 2221-2720",
+        "passed": true,
+        "detail": "detectCardBrand('222100'/'272099') => 'mastercard'"
+      },
+      {
+        "id": "WB-PH-05",
+        "target": "payment-helpers.detectCardBrand",
+        "branch": "Rama Amex (^34 / ^37)",
+        "passed": true,
+        "detail": "detectCardBrand('34...'/'37...') => 'amex'"
+      },
+      {
+        "id": "WB-PH-06",
+        "target": "payment-helpers.detectCardBrand",
+        "branch": "Rama desconocida (unknown)",
+        "passed": true,
+        "detail": "detectCardBrand('601100'/'') => 'unknown'"
+      },
+      {
+        "id": "WB-PH-07",
+        "target": "payment-helpers.isValidLuhn",
+        "branch": "Ramas longitud <13, >19, Luhn válido e inválido",
+        "passed": true,
+        "detail": "Longitud <13=false, >19=false, 4242*4=true, 4243=false"
+      },
+      {
+        "id": "WB-PH-08",
+        "target": "payment-helpers.formatCardNumber",
+        "branch": "Rama formato Amex (4-6-5) vs estándar (4-4-4-4)",
+        "passed": true,
+        "detail": "Amex 4-6-5 y Visa 4-4-4-4 formateados correctamente"
+      },
+      {
+        "id": "WB-PH-09",
+        "target": "payment-helpers.formatExpiry",
+        "branch": "Rama <=2 dígitos vs >2 dígitos con barra",
+        "passed": true,
+        "detail": "formatExpiry('12')='12', formatExpiry('1228')='12/28'"
+      },
+      {
+        "id": "WB-PH-10",
+        "target": "payment-helpers.isExpiryValid",
+        "branch": "Ramas formato inválido, mes fuera de rango, vencida, mes actual y futura",
+        "passed": true,
+        "detail": "Rechaza '128','00/28','13/28','01/20'; acepta actual '12/26' y futura '12/28'"
+      },
+      {
+        "id": "WB-PH-11",
+        "target": "payment-helpers.formatCardBrandLabel & formatPaymentSummary",
+        "branch": "Todas las marcas, null, SPEI y tarjeta con 4 dígitos",
+        "passed": true,
+        "detail": "6 ramas de marca + 3 ramas de resumen verificadas"
+      },
+      {
+        "id": "WB-OS-01",
+        "target": "applyOrderStatusTransition",
+        "branch": "Rama orderId vacío",
+        "passed": true,
+        "detail": "El identificador de la orden no es válido"
+      },
+      {
+        "id": "WB-OS-02",
+        "target": "applyOrderStatusTransition",
+        "branch": "Rama orden no existe",
+        "passed": true,
+        "detail": "La orden solicitada no existe"
+      },
+      {
+        "id": "WB-OS-03",
+        "target": "applyOrderStatusTransition",
+        "branch": "Transición PENDING_PAYMENT -> PREPARING (markPaid: false)",
+        "passed": true,
+        "detail": "Orden marcada en preparación"
+      },
+      {
+        "id": "WB-OS-04",
+        "target": "applyOrderStatusTransition",
+        "branch": "Rama rechazo transición inválida PREPARING -> PREPARING",
+        "passed": true,
+        "detail": "Solo las órdenes recién recibidas pueden pasar a preparación"
+      },
+      {
+        "id": "WB-OS-05",
+        "target": "applyOrderStatusTransition",
+        "branch": "Transición PREPARING -> DELIVERED (CARD_ON_DELIVERY)",
+        "passed": true,
+        "detail": "Entrega y cobro con tarjeta en terminal registrados"
+      },
+      {
+        "id": "WB-OS-06",
+        "target": "applyOrderStatusTransition",
+        "branch": "Rama rechazo cancelación sobre orden DELIVERED",
+        "passed": true,
+        "detail": "La orden ya fue cancelada o entregada y no puede modificarse"
+      },
+      {
+        "id": "WB-OS-07",
+        "target": "applyOrderStatusTransition",
+        "branch": "Transición PENDING_PAYMENT -> PREPARING (markPaid: true)",
+        "passed": true,
+        "detail": "Pago confirmado y orden marcada en preparación"
+      },
+      {
+        "id": "WB-OS-08",
+        "target": "applyOrderStatusTransition",
+        "branch": "Doble cancelación concurrente con reposición única atómica",
+        "passed": true,
+        "detail": "1 cancelación aprobada, 1 rechazada, stock 9 -> 10 (idéntico al inicial 10)"
+      }
+    ]
+  },
+  "databaseBackupRestore": {
+    "backupScript": "scripts/db-backup.ps1",
+    "restoreScript": "scripts/db-restore.ps1",
+    "backupFile": "output/backups/delfi-store-backup-20261212-191553.sql",
+    "backupBytes": 57117,
+    "backupSha256": "5555A32A4318F5B1B20EB3773980E0EEF0D5AD1F398F64FE5F111CE8A0159BB9",
+    "isolatedDb": "delfi_restore_test",
+    "tableParity": "9/9 (100%)",
+    "counts": {
+      "Category": 9,
+      "DeliveryZone": 16,
+      "Order": 5,
+      "OrderAddress": 5,
+      "OrderItem": 6,
+      "Product": 69,
+      "ProductImage": 125,
+      "User": 2,
+      "UserAddress": 1
+    }
+  },
+  "recovery": {
+    "executedAt": "2026-12-13T01:16:18.329Z",
+    "initialBootMs": 726,
+    "initialHealth": {
+      "status": "ok",
+      "database": "connected"
+    },
+    "interruptionDownConfirmed": true,
+    "recoveryBootMs": 508,
+    "recoveryHealth": {
+      "status": "ok",
+      "database": "connected"
+    },
+    "countsBefore": {
+      "Category": 9,
+      "DeliveryZone": 16,
+      "Order": 5,
+      "OrderAddress": 5,
+      "OrderItem": 6,
+      "Product": 69,
+      "ProductImage": 125,
+      "User": 2,
+      "UserAddress": 1
+    },
+    "countsAfter": {
+      "Category": 9,
+      "DeliveryZone": 16,
+      "Order": 5,
+      "OrderAddress": 5,
+      "OrderItem": 6,
+      "Product": 69,
+      "ProductImage": 125,
+      "User": 2,
+      "UserAddress": 1
+    },
+    "dataParityAfterInterruption": true
+  },
+  "blackBox": [
+    {
+      "id": "BN-02",
+      "name": "Inicio incorrecto",
+      "passed": true,
+      "detail": "Rechazo correcto con mensaje claro"
+    },
+    {
+      "id": "BN-01",
+      "name": "Inicio de sesión válido",
+      "passed": true,
+      "detail": "Sesión iniciada como juan@gmail.com"
+    },
+    {
+      "id": "BN-06",
+      "name": "Modificación de perfil",
+      "passed": true,
+      "detail": "Actualizado y restaurado a 'Juan Pérez'"
+    },
+    {
+      "id": "BN-04",
+      "name": "Campos obligatorios vacíos",
+      "passed": true,
+      "detail": "Validación JS bloquea registro vacío"
+    },
+    {
+      "id": "BN-05",
+      "name": "Duplicidad de usuario",
+      "passed": true,
+      "detail": "Registro con correo existente rechazado"
+    },
+    {
+      "id": "BN-03",
+      "name": "Registro de información nueva",
+      "passed": true,
+      "detail": "Usuario temporal qa-inc7-1797124801273@test.local registrado y limpiado al final"
+    },
+    {
+      "id": "BN-10",
+      "name": "Cierre de sesión",
+      "passed": true,
+      "detail": "Signout invalida cookie de sesión NextAuth"
+    },
+    {
+      "id": "BN-08",
+      "name": "Búsqueda y filtros",
+      "passed": true,
+      "detail": "/search?q=bolsa (2 enlaces), /category/men (24 enlaces)"
+    },
+    {
+      "id": "BN-CHALLENGE",
+      "name": "Reto entradas inválidas/maliciosas",
+      "passed": true,
+      "detail": "XSS (<script>), SQLi (' OR '1'='1) y límites rechazados sin HTTP 500 ni alert()"
+    },
+    {
+      "id": "BN-07",
+      "name": "Eliminación de registro",
+      "passed": true,
+      "detail": "Categoría temporal creada y eliminada limpiamente"
+    },
+    {
+      "id": "BN-09",
+      "name": "Reportes y respaldo admin",
+      "passed": true,
+      "detail": "CSV 200 (6 líneas), Backup JSON 200 (5 órdenes, sin passwords)"
+    }
+  ],
+  "security": [
+    {
+      "id": "SEC-01",
+      "name": "Acceso sin credenciales",
+      "passed": true,
+      "detail": "4/4 endpoints devuelven 401"
+    },
+    {
+      "id": "SEC-02",
+      "name": "Contraseña incorrecta",
+      "passed": true,
+      "detail": "Login con clave errónea rechazado (ver BN-02)"
+    },
+    {
+      "id": "SEC-04",
+      "name": "Seguridad de sesión JWT",
+      "passed": true,
+      "detail": "Cookie next-auth.session-token HttpOnly=true, SameSite=Lax"
+    },
+    {
+      "id": "SEC-03",
+      "name": "Control de roles (RBAC)",
+      "passed": true,
+      "detail": "Cliente redirigido a '/' y APIs admin devolvieron 403/403"
+    },
+    {
+      "id": "SEC-06",
+      "name": "Protección de información (IDOR)",
+      "passed": true,
+      "detail": "Consulta de orden ajena bloqueada con HTTP 403"
+    },
+    {
+      "id": "SEC-05",
+      "name": "Validación de entradas maliciosas",
+      "passed": true,
+      "detail": "XSS y SQLi neutralizados sin ejecución ni errores 500 (ver BN-CHALLENGE)"
+    },
+    {
+      "id": "SEC-07",
+      "name": "Errores controlados sin fuga interna",
+      "passed": true,
+      "detail": "Local webhook=503, prod webhook sin firma=400, ruta inexistente=404"
+    },
+    {
+      "id": "SEC-08",
+      "name": "HTTPS y cabeceras de seguridad en producción",
+      "passed": true,
+      "detail": "{\"status\":200,\"xFrameOptions\":\"DENY\",\"xContentTypeOptions\":\"nosniff\",\"hasCsp\":true,\"referrerPolicy\":\"strict-origin-when-cross-origin\",\"permissionsPolicy\":true,\"hsts\":true,\"xPoweredBy\":null}"
+    }
+  ],
+  "usabilityAndCompatibility": [
+    {
+      "id": "USAB-01",
+      "viewport": "390x844 (iPhone / Android)",
+      "route": "/",
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390
+    },
+    {
+      "id": "USAB-02",
+      "viewport": "390x844 (PDP móvil)",
+      "route": "/product/3d_large_wordmark_pullover_hoodie",
+      "overflow": false,
+      "overlap": false,
+      "detail": {
+        "sw": 390,
+        "iw": 390,
+        "navTop": 783,
+        "barBottom": null,
+        "overlap": false
+      }
+    },
+    {
+      "id": "USAB-03",
+      "viewport": "768x1024 (Tablet)",
+      "route": "/",
+      "overflow": false,
+      "scrollWidth": 753,
+      "innerWidth": 768
+    },
+    {
+      "id": "USAB-04",
+      "viewport": "1366x900 (Escritorio Admin)",
+      "route": "/admin/orders y /admin/products",
+      "overflow": false
+    }
+  ],
+  "screenshots": [
+    "docs/evidencias/inc7/01_admin_reporte_ordenes.png",
+    "docs/evidencias/inc7/02_mobile_390_home.png",
+    "docs/evidencias/inc7/03_mobile_390_product_fixed.png",
+    "docs/evidencias/inc7/04_tablet_768_catalog.png",
+    "docs/evidencias/inc7/05_desktop_1366_admin_products.png"
+  ],
+  "performanceAndStress": {
+    "executedAt": "2026-12-13T01:21:22.340Z",
+    "localScenarios": [
+      {
+        "level": "Normal (1 usuario)",
+        "concurrency": 1,
+        "route": "/api/health",
+        "totalRequests": 10,
+        "okCount": 10,
+        "errorCount": 0,
+        "successRatePercent": 100,
+        "totalDurationMs": 17.27,
+        "reqPerSec": 579.19,
+        "minMs": 1.23,
+        "avgMs": 1.72,
+        "p50Ms": 1.68,
+        "p95Ms": 2.37,
+        "maxMs": 2.37,
+        "statuses": {
+          "200": 10
+        }
+      },
+      {
+        "level": "Normal (1 usuario)",
+        "concurrency": 1,
+        "route": "/",
+        "totalRequests": 10,
+        "okCount": 10,
+        "errorCount": 0,
+        "successRatePercent": 100,
+        "totalDurationMs": 606.68,
+        "reqPerSec": 16.48,
+        "minMs": 17.5,
+        "avgMs": 60.66,
+        "p50Ms": 63.23,
+        "p95Ms": 77.6,
+        "maxMs": 77.6,
+        "statuses": {
+          "200": 10
+        }
+      },
+      {
+        "level": "Normal (1 usuario)",
+        "concurrency": 1,
+        "route": "/category/men",
+        "totalRequests": 10,
+        "okCount": 10,
+        "errorCount": 0,
+        "successRatePercent": 100,
+        "totalDurationMs": 660.39,
+        "reqPerSec": 15.14,
+        "minMs": 46.27,
+        "avgMs": 66.03,
+        "p50Ms": 66.96,
+        "p95Ms": 78.96,
+        "maxMs": 78.96,
+        "statuses": {
+          "200": 10
+        }
+      },
+      {
+        "level": "Normal (1 usuario)",
+        "concurrency": 1,
+        "route": "/search?q=bolsa",
+        "totalRequests": 10,
+        "okCount": 10,
+        "errorCount": 0,
+        "successRatePercent": 100,
+        "totalDurationMs": 707.85,
+        "reqPerSec": 14.13,
+        "minMs": 61.13,
+        "avgMs": 70.78,
+        "p50Ms": 76.55,
+        "p95Ms": 81.44,
+        "maxMs": 81.44,
+        "statuses": {
+          "200": 10
+        }
+      },
+      {
+        "level": "Bajo (5 concurrentes)",
+        "concurrency": 5,
+        "route": "/api/health",
+        "totalRequests": 50,
+        "okCount": 50,
+        "errorCount": 0,
+        "successRatePercent": 100,
+        "totalDurationMs": 41.64,
+        "reqPerSec": 1200.72,
+        "minMs": 2.19,
+        "avgMs": 4.06,
+        "p50Ms": 3.99,
+        "p95Ms": 4.81,
+        "maxMs": 5.85,
+        "statuses": {
+          "200": 50
+        }
+      },
+      {
+        "level": "Bajo (5 concurrentes)",
+        "concurrency": 5,
+        "route": "/",
+        "totalRequests": 50,
+        "okCount": 50,
+        "errorCount": 0,
+        "successRatePercent": 100,
+        "totalDurationMs": 482.56,
+        "reqPerSec": 103.61,
+        "minMs": 36.54,
+        "avgMs": 48.2,
+        "p50Ms": 46.92,
+        "p95Ms": 61.37,
+        "maxMs": 61.42,
+        "statuses": {
+          "200": 50
+        }
+      },
+      {
+        "level": "Medio (20 concurrentes)",
+        "concurrency": 20,
+        "route": "/api/health",
+        "totalRequests": 100,
+        "okCount": 100,
+        "errorCount": 0,
+        "successRatePercent": 100,
+        "totalDurationMs": 80.13,
+        "reqPerSec": 1248,
+        "minMs": 5.74,
+        "avgMs": 14.9,
+        "p50Ms": 15.42,
+        "p95Ms": 22.46,
+        "maxMs": 23.21,
+        "statuses": {
+          "200": 100
+        }
+      },
+      {
+        "level": "Medio (20 concurrentes)",
+        "concurrency": 20,
+        "route": "/",
+        "totalRequests": 100,
+        "okCount": 100,
+        "errorCount": 0,
+        "successRatePercent": 100,
+        "totalDurationMs": 773.6,
+        "reqPerSec": 129.27,
+        "minMs": 31.17,
+        "avgMs": 150.83,
+        "p50Ms": 149.43,
+        "p95Ms": 159.44,
+        "maxMs": 235.95,
+        "statuses": {
+          "200": 100
+        }
+      },
+      {
+        "level": "Alto (40 concurrentes)",
+        "concurrency": 40,
+        "route": "/api/health",
+        "totalRequests": 120,
+        "okCount": 120,
+        "errorCount": 0,
+        "successRatePercent": 100,
+        "totalDurationMs": 92.03,
+        "reqPerSec": 1303.92,
+        "minMs": 9.27,
+        "avgMs": 27.66,
+        "p50Ms": 29.88,
+        "p95Ms": 33.98,
+        "maxMs": 43.67,
+        "statuses": {
+          "200": 120
+        }
+      },
+      {
+        "level": "Alto (40 concurrentes)",
+        "concurrency": 40,
+        "route": "/",
+        "totalRequests": 120,
+        "okCount": 120,
+        "errorCount": 0,
+        "successRatePercent": 100,
+        "totalDurationMs": 858.33,
+        "reqPerSec": 139.81,
+        "minMs": 235.84,
+        "avgMs": 284.59,
+        "p50Ms": 286.53,
+        "p95Ms": 297.91,
+        "maxMs": 328.41,
+        "statuses": {
+          "200": 120
+        }
+      }
+    ],
+    "productionScenarios": [
+      {
+        "level": "Producción Vercel (1 usuario)",
+        "concurrency": 1,
+        "route": "/api/health",
+        "totalRequests": 5,
+        "okCount": 5,
+        "errorCount": 0,
+        "successRatePercent": 100,
+        "totalDurationMs": 1412,
+        "reqPerSec": 3.54,
+        "minMs": 195.81,
+        "avgMs": 282.4,
+        "p50Ms": 200.33,
+        "p95Ms": 613.24,
+        "maxMs": 613.24,
+        "statuses": {
+          "200": 5
+        }
+      },
+      {
+        "level": "Producción Vercel (1 usuario)",
+        "concurrency": 1,
+        "route": "/",
+        "totalRequests": 5,
+        "okCount": 5,
+        "errorCount": 0,
+        "successRatePercent": 100,
+        "totalDurationMs": 1227.89,
+        "reqPerSec": 4.07,
+        "minMs": 224.62,
+        "avgMs": 245.57,
+        "p50Ms": 235.06,
+        "p95Ms": 280.81,
+        "maxMs": 280.81,
+        "statuses": {
+          "200": 5
+        }
+      }
+    ],
+    "processFootprint": [
+      {
+        "ProcessName": "node",
+        "Id": 11864,
+        "WorkingSetMB": 41.17,
+        "CpuSec": 0.22
+      },
+      {
+        "ProcessName": "node",
+        "Id": 24116,
+        "WorkingSetMB": 39.27,
+        "CpuSec": 0.25
+      },
+      {
+        "ProcessName": "node",
+        "Id": 24456,
+        "WorkingSetMB": 662.96,
+        "CpuSec": 36.69
+      },
+      {
+        "ProcessName": "node",
+        "Id": 30464,
+        "WorkingSetMB": 96.57,
+        "CpuSec": 0.81
+      },
+      {
+        "ProcessName": "postgres",
+        "Id": 4816,
+        "WorkingSetMB": 18.78,
+        "CpuSec": 0.11
+      },
+      {
+        "ProcessName": "postgres",
+        "Id": 8996,
+        "WorkingSetMB": 18.63,
+        "CpuSec": 0.03
+      },
+      {
+        "ProcessName": "postgres",
+        "Id": 10120,
+        "WorkingSetMB": 12.61,
+        "CpuSec": 0.02
+      },
+      {
+        "ProcessName": "postgres",
+        "Id": 18472,
+        "WorkingSetMB": 12.51,
+        "CpuSec": 0.02
+      },
+      {
+        "ProcessName": "postgres",
+        "Id": 25636,
+        "WorkingSetMB": 17.02,
+        "CpuSec": 0.08
+      },
+      {
+        "ProcessName": "postgres",
+        "Id": 25884,
+        "WorkingSetMB": 18.79,
+        "CpuSec": 0.08
+      },
+      {
+        "ProcessName": "postgres",
+        "Id": 26152,
+        "WorkingSetMB": 14.46,
+        "CpuSec": 0.02
+      },
+      {
+        "ProcessName": "postgres",
+        "Id": 26724,
+        "WorkingSetMB": 15.85,
+        "CpuSec": 0.02
+      },
+      {
+        "ProcessName": "postgres",
+        "Id": 27976,
+        "WorkingSetMB": 17.39,
+        "CpuSec": 0.03
+      },
+      {
+        "ProcessName": "postgres",
+        "Id": 28132,
+        "WorkingSetMB": 25.13,
+        "CpuSec": 0.14
+      },
+      {
+        "ProcessName": "postgres",
+        "Id": 28512,
+        "WorkingSetMB": 18.82,
+        "CpuSec": 0.14
+      },
+      {
+        "ProcessName": "postgres",
+        "Id": 29708,
+        "WorkingSetMB": 12.88,
+        "CpuSec": 0.06
+      }
+    ]
+  }
+}
