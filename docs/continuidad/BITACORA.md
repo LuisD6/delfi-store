@@ -1,5 +1,21 @@
 # Bitácora entre herramientas
 
+## 14 de diciembre de 2026 Antigravity — Despliegue en la Nube (Supabase Cloud + Vercel Producción Inc. 7 + 8A + 8B)
+
+A petición del alumno (`"La 1 y hago pruebas yo"`), se publicó la versión completa de **Delfi Store** en la infraestructura gratuita (`$0 MXN`) sin perder registros previos ni requerir recompilación del APK.
+
+- **Base de datos Supabase Cloud (`sjscprwgrxajtxnnvweo`):**
+  - Aplicada migración idempotente `omnichannel_business_core` con `ROW LEVEL SECURITY` habilitado en las 5 tablas nuevas (`ProductVariant`, `StockMovement`, `Coupon`, `ReturnRequest`, `InvoiceRequest`).
+  - Ejecutado backfill sobre catálogo y órdenes existentes: `products=69`, `variants=253`, `movements=65`, `coupons=3` (`BIENVENIDO10`, `TLAPA50`, `ENVIOGRATIS`), `orders=4` (conservadas íntegras), `stock_mismatches=0`. Advisor de seguridad limpio en las 14 tablas.
+- **Vercel Producción (`prj_bU7v9xUUgi4aAdsthXCHNA7YdxRL`):**
+  - Depurado el manifiesto a los `157` archivos productivos del proyecto (excluyendo archivos `.DS_Store`, `seed` y artefactos no desplegables) y creado el despliegue **`dpl_A1vRGB7iPNDaYveY2cvKWDEPp6oG`** con estado final **`READY`** y alias activo **`https://delfi-store-nine.vercel.app`** (`aliasError=null`).
+- **Verificación en vivo sobre `https://delfi-store-nine.vercel.app`:**
+  - `GET /api/health` → `200` (`{"status":"ok","database":"connected"}`).
+  - `GET /` (`200`, `content-security-policy` presente, `x-frame-options: DENY`), `/facturar`, `/legal/terminos`, `/legal/privacidad`, `/legal/devoluciones`, `/manifest.webmanifest` → todos `200`.
+  - `GET /api/admin/reports/orders-csv` y `GET /api/admin/backup` sin sesión → `401`; `POST /api/payments/stripe/webhook` sin firma → `400`.
+  - `get_runtime_errors` (`since: 1h`) → `0` errores en ejecución.
+- **Siguiente paso:** Que el alumno realice sus pruebas en MacBook (admin), iPhone 17 PWA y Android APK (`https://delfi-store-nine.vercel.app`) y confirme para arrancar **Incremento 9** (documentos DOCX/PDF Tema VI `Act. 17–20` antes del sábado 19 de diciembre de 2026).
+
 ## 14 de diciembre de 2026 Antigravity — Incremento 8B (CFDI 4.0 + RMA + Dashboard Ejecutivo `/admin` + Legales PROFECO/LFPDPPP + Rate Limiting)
 
 Completada la segunda y última parte del nivel negocio real en entorno de práctica (`$0 MXN`) sobre `a7e2744`, dejando el software omnicanal terminado al 100 % en local (`41` rutas compiladas) y listo para publicar en Vercel/Supabase y documentar Tema VI.
