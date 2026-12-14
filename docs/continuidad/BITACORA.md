@@ -1,5 +1,19 @@
 # Bitácora entre herramientas
 
+## 14 de diciembre de 2026 Antigravity — Incremento 8B (CFDI 4.0 + RMA + Dashboard Ejecutivo `/admin` + Legales PROFECO/LFPDPPP + Rate Limiting)
+
+Completada la segunda y última parte del nivel negocio real en entorno de práctica (`$0 MXN`) sobre `a7e2744`, dejando el software omnicanal terminado al 100 % en local (`41` rutas compiladas) y listo para publicar en Vercel/Supabase y documentar Tema VI.
+
+- **Archivos creados y modificados:**
+  - Rate limit y CFDI: `src/lib/rate-limit.ts`, `src/lib/cfdi-xml.ts`, `src/app/api/payments/stripe/create-session/route.ts` (`429` tras `15 req / 5 min`), `src/app/api/invoices/emit/route.ts`, `src/app/api/invoices/[folio]/xml/route.ts`, `src/actions/invoice/invoice-actions.ts`, `src/app/(shop)/facturar/page.tsx`, `src/app/(shop)/facturar/ui/FacturarClient.tsx`, `src/app/(shop)/admin/invoices/page.tsx`, `src/app/(shop)/admin/invoices/ui/InvoicesAdminClient.tsx`, enlaces en `PaymentReceipt.tsx` y `PosTerminalClient.tsx`.
+  - RMA y Dashboard: `src/actions/returns/return-actions.ts`, `src/actions/order/get-order-by-id.ts`, `src/app/(shop)/orders/[id]/ui/OrderReturnRequestBox.tsx`, `src/app/(shop)/orders/[id]/page.tsx`, `src/app/(shop)/admin/returns/page.tsx`, `src/app/(shop)/admin/returns/ui/ReturnsAdminClient.tsx`, `src/actions/admin/dashboard-actions.ts`, `src/app/(shop)/admin/page.tsx`, `src/actions/index.ts`.
+  - Legales y navegación: `src/app/(shop)/legal/terminos/page.tsx`, `src/app/(shop)/legal/privacidad/page.tsx`, `src/app/(shop)/legal/devoluciones/page.tsx`, `src/components/ui/footer/Footer.tsx`, `src/components/ui/sidebar/Sidebar.tsx`.
+- **Verificación real ejecutada:**
+  - `npm run lint` (`0`), `npx tsc --noEmit --incremental false` (`0`), `npm run build` (`exit 0`, `41` rutas).
+  - `test_ratelimit_inc8b.ts` → `RATE_LIMIT_PASS` (bloqueo al 4.º intento con `retryAfterSeconds=60`).
+  - `verify_inc8b.mjs` en Edge headless sobre `next start` + PostgreSQL `5433`: emisión CFDI 4.0 en `/facturar` + XML Sandbox (`200 application/xml`), solicitud RMA cliente → aprobación admin en `/admin/returns` con reingreso en Kardex (`RETURN_IN`) y stock restaurado exacto, Dashboard Ejecutivo `/admin` y Facturación `/admin/invoices`, rutas legales y responsive `390×844` sin overflow, RBAC cliente bloqueado en `/admin*`, `0` errores HTTP 5xx, capturas inspeccionadas en `docs/evidencias/inc8b/` (`01_facturar_cfdi40.png` a `04_admin_dashboard.png`). Conteos restaurados exactamente al base (`StockMismatches=0`) y puertos `3000`/`5433` cerrados.
+- **Siguiente paso:** Conectar `vercel-plugin` si se desea aplicar migración en Supabase Cloud y desplegar Inc. 7 + 8A + 8B a `https://delfi-store-nine.vercel.app`, y continuar con **Incremento 9** (documentos oficiales Tema VI `Act. 17, 18, 19 y 20` en DOCX/PDF antes del 19 de diciembre).
+
 ## 14 de diciembre de 2026 Antigravity — Incremento 8A (Núcleo Omnicanal: SKUs/Kardex + POS Mostrador + Cupones + Logística/PIN)
 
 Siguiendo la solicitud del alumno de llevar **Delfi Store** al funcionamiento de un negocio omnicanal real (`informe_ecommerce_omnicanal_completo.md`) en entorno de práctica de prueba real (`$0 MXN`), se implementó y verificó la primera fase estructural y operativa sin pérdida de datos previos.

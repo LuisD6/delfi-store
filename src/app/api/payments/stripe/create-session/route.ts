@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { getStripeClient } from "@/lib/payments";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import type Stripe from "stripe";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,21 @@ export async function POST(req: Request) {
 
   if (!session?.user || !sessionUserId) {
     return NextResponse.json({ ok: false, message: "No autenticado" }, { status: 401 });
+  }
+
+  const ip = getClientIp(req);
+  const rl = checkRateLimit(`stripe-session:${sessionUserId}:${ip}`, 15, 5 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      {
+        ok: false,
+        message: "Demasiados intentos de pago seguidos. Espera un momento antes de reintentar.",
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rl.retryAfterSeconds) },
+      }
+    );
   }
 
   const stripe = getStripeClient();

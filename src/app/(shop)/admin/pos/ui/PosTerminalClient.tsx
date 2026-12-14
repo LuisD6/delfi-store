@@ -381,6 +381,12 @@ export const PosTerminalClient = ({ initialProducts, initialSummary }: Props) =>
             >
               Ver orden
             </Link>
+            <Link
+              href={`/facturar?folio=${encodeURIComponent(ticket.receiptNumber)}`}
+              className="w-full inline-flex items-center justify-center min-h-[44px] rounded-lg border border-neutral-900 px-3 py-2 text-xs font-bold text-neutral-950 hover:bg-neutral-50"
+            >
+              Facturar (CFDI 4.0)
+            </Link>
             <button
               type="button"
               onClick={() => setTicket(null)}

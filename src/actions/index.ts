@@ -28,3 +28,6 @@ export {
 } from './coupon/coupon-actions';
 export { getPosCatalogAndSummary, createPosSale } from './pos/pos-actions';
 export { getInventoryAndKardex, recordStockMovement } from './inventory/inventory-actions';
+export { getInvoicesAdmin, emitGlobalInvoice } from './invoice/invoice-actions';
+export { createReturnRequest, getReturnsAdmin, resolveReturnRequest } from './returns/return-actions';
+export { getExecutiveDashboard } from './admin/dashboard-actions';

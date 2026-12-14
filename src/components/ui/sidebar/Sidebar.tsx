@@ -8,6 +8,7 @@ import {
   IoAnalyticsOutline,
   IoBarcodeOutline,
   IoCloseOutline, 
+  IoDocumentTextOutline,
   IoLayersOutline,
   IoLogInOutline, 
   IoLogOutOutline, 
@@ -15,6 +16,7 @@ import {
   IoPersonOutline, 
   IoPricetagOutline,
   IoPricetagsOutline,
+  IoReturnDownBackOutline,
   IoSearchOutline, 
   IoShirtOutline, 
   IoTicketOutline
@@ -133,6 +135,15 @@ export const Sidebar = () => {
               <IoTicketOutline size={30} />
               <span className="ml-3 text-xl">Mis Ordenes</span>
             </Link>
+
+            <Link
+              href="/facturar"
+              onClick={closeMenu}
+              className="flex items-center mt-6 p-2 hover:bg-gray-100 rounded transition-all"
+            >
+              <IoDocumentTextOutline size={30} />
+              <span className="ml-3 text-xl">Facturar compra</span>
+            </Link>
           </>
         )}
 
@@ -229,6 +240,24 @@ export const Sidebar = () => {
             >
               <IoTicketOutline size={30} />
               <span className="ml-3 text-xl">Todas las Ordenes</span>
+            </Link>
+
+            <Link
+              href="/admin/returns"
+              onClick={closeMenu}
+              className="flex items-center mt-4 p-2 hover:bg-gray-100 rounded transition-all"
+            >
+              <IoReturnDownBackOutline size={30} />
+              <span className="ml-3 text-xl">Devoluciones (RMA)</span>
+            </Link>
+
+            <Link
+              href="/admin/invoices"
+              onClick={closeMenu}
+              className="flex items-center mt-4 p-2 hover:bg-gray-100 rounded transition-all"
+            >
+              <IoDocumentTextOutline size={30} />
+              <span className="ml-3 text-xl">Facturación CFDI</span>
             </Link>
 
             <Link

@@ -1,6 +1,7 @@
 'use client';
 
-import { IoPrintOutline, IoReceiptOutline } from "react-icons/io5";
+import Link from "next/link";
+import { IoDocumentTextOutline, IoPrintOutline, IoReceiptOutline } from "react-icons/io5";
 import {
   formatCurrencyMXN,
   formatPaymentSummary,
@@ -91,14 +92,24 @@ export const PaymentReceipt = ({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="print:hidden min-h-[44px] inline-flex items-center gap-1.5 rounded-full border border-neutral-300 bg-neutral-50 px-3.5 py-2 text-xs font-bold text-neutral-900 hover:bg-neutral-100"
-        >
-          <IoPrintOutline className="w-4 h-4" />
-          Imprimir / Guardar comprobante
-        </button>
+        <div className="flex flex-wrap gap-2 print:hidden">
+          <Link
+            href={`/facturar?folio=${encodeURIComponent(receiptNumber || folio)}`}
+            className="min-h-[44px] inline-flex items-center gap-1.5 rounded-full bg-neutral-950 px-3.5 py-2 text-xs font-bold text-white hover:bg-neutral-800"
+          >
+            <IoDocumentTextOutline className="w-4 h-4" />
+            Facturar (CFDI 4.0)
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="min-h-[44px] inline-flex items-center gap-1.5 rounded-full border border-neutral-300 bg-neutral-50 px-3.5 py-2 text-xs font-bold text-neutral-900 hover:bg-neutral-100"
+          >
+            <IoPrintOutline className="w-4 h-4" />
+            Imprimir / Guardar comprobante
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-neutral-700 bg-neutral-50 rounded-xl p-3">

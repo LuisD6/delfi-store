@@ -24,6 +24,9 @@ export const getOrderById = async (id: string) => {
             deliveryZone: true,
           },
         },
+        ReturnRequest: {
+          orderBy: { createdAt: "desc" },
+        },
         OrderItem: {
           include: {
             product: {

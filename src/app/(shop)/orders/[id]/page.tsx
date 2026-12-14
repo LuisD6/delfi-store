@@ -19,6 +19,7 @@ import { OrderAdminActions } from "./ui/OrderAdminActions";
 import { OrderClientActions } from "./ui/OrderClientActions";
 import { OrderLiveSync } from "./ui/OrderLiveSync";
 import { OnlinePaymentGateway } from "./ui/OnlinePaymentGateway";
+import { OrderReturnRequestBox } from "./ui/OrderReturnRequestBox";
 import { PaymentReceipt } from "./ui/PaymentReceipt";
 import { isStripeConfigured } from "@/lib/payments";
 import { formatPaymentSummary } from "@/utils";
@@ -340,6 +341,22 @@ export default async function OrderDetailPage({ params }: Props) {
                 orderId={order.id}
                 status={order.status}
                 isPaid={order.isPaid}
+              />
+            )}
+
+            {isOwner && (
+              <OrderReturnRequestBox
+                orderId={order.id}
+                status={order.status}
+                existingReturns={order.ReturnRequest.map((r) => ({
+                  id: r.id,
+                  reason: r.reason,
+                  resolution: r.resolution,
+                  status: r.status,
+                  restockApproved: r.restockApproved,
+                  adminNotes: r.adminNotes,
+                  createdAt: r.createdAt.toISOString(),
+                }))}
               />
             )}
 
