@@ -21,11 +21,14 @@ export const OrderAdminActions = ({
 }: Props) => {
   const router = useRouter();
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
+  const [showDispatchForm, setShowDispatchForm] = useState(false);
+  const [carrierName, setCarrierName] = useState("Reparto Local Tlapa");
+  const [trackingNumber, setTrackingNumber] = useState("");
   const [showCancelForm, setShowCancelForm] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
-  if (status !== "PENDING_PAYMENT" && status !== "PREPARING") {
+  if (status !== "PENDING_PAYMENT" && status !== "PREPARING" && status !== "SHIPPED") {
     return null;
   }
 
@@ -33,7 +36,7 @@ export const OrderAdminActions = ({
     new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(value);
 
   const handleTransition = async (
-    nextStatus: "PREPARING" | "DELIVERED" | "CANCELLED",
+    nextStatus: "PREPARING" | "SHIPPED" | "DELIVERED" | "CANCELLED",
     reason?: string,
     markPaid = false
   ) => {
@@ -45,6 +48,8 @@ export const OrderAdminActions = ({
       nextStatus,
       cancellationReason: reason,
       markPaid,
+      carrierName: nextStatus === "SHIPPED" ? carrierName : undefined,
+      trackingNumber: nextStatus === "SHIPPED" ? trackingNumber : undefined,
     });
 
     setLoadingAction(null);
@@ -52,13 +57,15 @@ export const OrderAdminActions = ({
 
     if (resp.ok) {
       setShowCancelForm(false);
+      setShowDispatchForm(false);
       setCancelReason("");
+      setTrackingNumber("");
       router.refresh();
     }
   };
 
   return (
-    <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
+    <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 print:hidden">
       <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wide text-slate-700 mb-3">
         Gestión operativa del pedido (Admin)
       </h3>
@@ -98,6 +105,17 @@ export const OrderAdminActions = ({
           </button>
         )}
 
+        {(status === "PENDING_PAYMENT" || status === "PREPARING") && !showDispatchForm && (
+          <button
+            type="button"
+            disabled={loadingAction !== null}
+            onClick={() => setShowDispatchForm(true)}
+            className="rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-700 disabled:bg-gray-400 transition-colors"
+          >
+            Despachar / En camino
+          </button>
+        )}
+
         <button
           type="button"
           disabled={loadingAction !== null}
@@ -122,6 +140,61 @@ export const OrderAdminActions = ({
           </button>
         )}
       </div>
+
+      {showDispatchForm && (
+        <div className="mt-3 rounded-lg border border-blue-200 bg-white p-3 space-y-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label htmlFor="carrierName" className="block text-xs font-semibold text-gray-700 mb-1">
+                Paquetería / Reparto
+              </label>
+              <select
+                id="carrierName"
+                value={carrierName}
+                onChange={(e) => setCarrierName(e.target.value)}
+                className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-xs bg-white"
+              >
+                <option value="Reparto Local Tlapa">Reparto Local Tlapa</option>
+                <option value="Estafeta">Estafeta</option>
+                <option value="DHL">DHL</option>
+                <option value="FedEx">FedEx</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="trackingNumber" className="block text-xs font-semibold text-gray-700 mb-1">
+                Número de guía (opcional)
+              </label>
+              <input
+                id="trackingNumber"
+                type="text"
+                maxLength={80}
+                value={trackingNumber}
+                onChange={(e) => setTrackingNumber(e.target.value)}
+                placeholder="Automático si se deja vacío"
+                className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-xs"
+              />
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={loadingAction !== null}
+              onClick={() => handleTransition("SHIPPED")}
+              className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700 disabled:bg-gray-400"
+            >
+              {loadingAction === "SHIPPED" ? "Despachando..." : "Confirmar envío y guía"}
+            </button>
+            <button
+              type="button"
+              disabled={loadingAction !== null}
+              onClick={() => setShowDispatchForm(false)}
+              className="rounded-md border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+            >
+              Volver
+            </button>
+          </div>
+        </div>
+      )}
 
       {showCancelForm && (
         <div className="mt-3 rounded-lg border border-red-200 bg-white p-3">

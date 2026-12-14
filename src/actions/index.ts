@@ -20,3 +20,11 @@ export { updateOrderStatus } from './order/update-order-status';
 export { confirmSandboxPayment } from './order/confirm-sandbox-payment';
 export { cancelOwnOrder } from './order/cancel-own-order';
 export { createCategory, updateCategory, deleteCategory } from './category/category-crud';
+export {
+  validateCoupon,
+  getCouponsAdmin,
+  createCoupon,
+  toggleCouponActive,
+} from './coupon/coupon-actions';
+export { getPosCatalogAndSummary, createPosSale } from './pos/pos-actions';
+export { getInventoryAndKardex, recordStockMovement } from './inventory/inventory-actions';

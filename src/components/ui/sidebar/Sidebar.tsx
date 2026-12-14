@@ -5,15 +5,19 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { 
+  IoAnalyticsOutline,
+  IoBarcodeOutline,
   IoCloseOutline, 
+  IoLayersOutline,
   IoLogInOutline, 
   IoLogOutOutline, 
   IoPeopleOutline, 
   IoPersonOutline, 
+  IoPricetagOutline,
+  IoPricetagsOutline,
   IoSearchOutline, 
   IoShirtOutline, 
-  IoTicketOutline,
-  IoPricetagsOutline
+  IoTicketOutline
 } from "react-icons/io5";
 
 import { useUIStore } from "@/store";
@@ -163,6 +167,42 @@ export const Sidebar = () => {
             <div className="text-xs text-gray-400 font-bold uppercase tracking-wider mb-4">
               Administración Tienda
             </div>
+
+            <Link
+              href="/admin"
+              onClick={closeMenu}
+              className="flex items-center mt-4 p-2 hover:bg-gray-100 rounded transition-all"
+            >
+              <IoAnalyticsOutline size={30} />
+              <span className="ml-3 text-xl">Panel Ejecutivo</span>
+            </Link>
+
+            <Link
+              href="/admin/pos"
+              onClick={closeMenu}
+              className="flex items-center mt-4 p-2 hover:bg-gray-100 rounded transition-all"
+            >
+              <IoBarcodeOutline size={30} />
+              <span className="ml-3 text-xl">Caja Mostrador (POS)</span>
+            </Link>
+
+            <Link
+              href="/admin/inventory"
+              onClick={closeMenu}
+              className="flex items-center mt-4 p-2 hover:bg-gray-100 rounded transition-all"
+            >
+              <IoLayersOutline size={30} />
+              <span className="ml-3 text-xl">Inventario y Kardex</span>
+            </Link>
+
+            <Link
+              href="/admin/coupons"
+              onClick={closeMenu}
+              className="flex items-center mt-4 p-2 hover:bg-gray-100 rounded transition-all"
+            >
+              <IoPricetagOutline size={30} />
+              <span className="ml-3 text-xl">Cupones</span>
+            </Link>
 
             <Link
               href="/admin/products"

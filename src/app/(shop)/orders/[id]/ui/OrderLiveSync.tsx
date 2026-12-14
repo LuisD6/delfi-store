@@ -11,6 +11,11 @@ interface Props {
   initialIsPaid: boolean;
   initialUpdatedAt: string;
   initialPaidAt?: string | null;
+  initialShippedAt?: string | null;
+  initialCarrierName?: string | null;
+  initialTrackingNumber?: string | null;
+  initialDeliveryPin?: string | null;
+  initialChannel?: string;
   initialDeliveredAt?: string | null;
   initialCancelledAt?: string | null;
   initialCancellationReason?: string | null;
@@ -18,7 +23,8 @@ interface Props {
 
 const STEPS = [
   { key: "PENDING_PAYMENT", label: "Recibido" },
-  { key: "PREPARING", label: "En preparación" },
+  { key: "PREPARING", label: "Preparación" },
+  { key: "SHIPPED", label: "En camino" },
   { key: "DELIVERED", label: "Entregado" },
 ];
 
@@ -28,6 +34,10 @@ const getOrderStatusBadge = (status: string, isPaid: boolean) => {
       return isPaid
         ? { label: "Pagado · En preparación", tone: "bg-amber-600" }
         : { label: "En preparación (Pendiente de cobro)", tone: "bg-amber-600" };
+    case "SHIPPED":
+      return isPaid
+        ? { label: "Pagado · En camino / Despachado", tone: "bg-blue-700" }
+        : { label: "En camino (Cobro al entregar)", tone: "bg-blue-700" };
     case "DELIVERED":
       return { label: "Entregado y cobrado", tone: "bg-green-700" };
     case "PAID":
@@ -55,6 +65,11 @@ export const OrderLiveSync = ({
   initialIsPaid,
   initialUpdatedAt,
   initialPaidAt = null,
+  initialShippedAt = null,
+  initialCarrierName = null,
+  initialTrackingNumber = null,
+  initialDeliveryPin = null,
+  initialChannel = "WEB",
   initialDeliveredAt = null,
   initialCancelledAt = null,
   initialCancellationReason = null,
@@ -63,6 +78,11 @@ export const OrderLiveSync = ({
   const [liveStatus, setLiveStatus] = useState(initialStatus);
   const [liveIsPaid, setLiveIsPaid] = useState(initialIsPaid);
   const [livePaidAt, setLivePaidAt] = useState<string | null>(initialPaidAt);
+  const [liveShippedAt, setLiveShippedAt] = useState<string | null>(initialShippedAt);
+  const [liveCarrierName, setLiveCarrierName] = useState<string | null>(initialCarrierName);
+  const [liveTrackingNumber, setLiveTrackingNumber] = useState<string | null>(initialTrackingNumber);
+  const [liveDeliveryPin, setLiveDeliveryPin] = useState<string | null>(initialDeliveryPin);
+  const [liveChannel, setLiveChannel] = useState<string>(initialChannel);
   const [liveDeliveredAt, setLiveDeliveredAt] = useState<string | null>(initialDeliveredAt);
   const [liveCancelledAt, setLiveCancelledAt] = useState<string | null>(initialCancelledAt);
   const [liveReason, setLiveReason] = useState<string | null>(initialCancellationReason);
@@ -83,6 +103,11 @@ export const OrderLiveSync = ({
     setLiveStatus(initialStatus);
     setLiveIsPaid(initialIsPaid);
     setLivePaidAt(initialPaidAt);
+    setLiveShippedAt(initialShippedAt);
+    setLiveCarrierName(initialCarrierName);
+    setLiveTrackingNumber(initialTrackingNumber);
+    setLiveDeliveryPin(initialDeliveryPin);
+    setLiveChannel(initialChannel);
     setLiveDeliveredAt(initialDeliveredAt);
     setLiveCancelledAt(initialCancelledAt);
     setLiveReason(initialCancellationReason);
@@ -91,6 +116,11 @@ export const OrderLiveSync = ({
     initialIsPaid,
     initialUpdatedAt,
     initialPaidAt,
+    initialShippedAt,
+    initialCarrierName,
+    initialTrackingNumber,
+    initialDeliveryPin,
+    initialChannel,
     initialDeliveredAt,
     initialCancelledAt,
     initialCancellationReason,
@@ -112,6 +142,11 @@ export const OrderLiveSync = ({
           status?: string;
           isPaid?: boolean;
           paidAt?: string | null;
+          shippedAt?: string | null;
+          carrierName?: string | null;
+          trackingNumber?: string | null;
+          deliveryPin?: string | null;
+          channel?: string;
           deliveredAt?: string | null;
           cancelledAt?: string | null;
           cancellationReason?: string | null;
@@ -131,6 +166,11 @@ export const OrderLiveSync = ({
           setLiveStatus(data.status);
           setLiveIsPaid(Boolean(data.isPaid));
           setLivePaidAt(data.paidAt ?? null);
+          setLiveShippedAt(data.shippedAt ?? null);
+          setLiveCarrierName(data.carrierName ?? null);
+          setLiveTrackingNumber(data.trackingNumber ?? null);
+          if (data.deliveryPin) setLiveDeliveryPin(data.deliveryPin);
+          if (data.channel) setLiveChannel(data.channel);
           setLiveDeliveredAt(data.deliveredAt ?? null);
           setLiveCancelledAt(data.cancelledAt ?? null);
           setLiveReason(data.cancellationReason ?? null);
@@ -163,6 +203,8 @@ export const OrderLiveSync = ({
 
   const currentIndex =
     liveStatus === "DELIVERED" || liveStatus === "PAID"
+      ? 3
+      : liveStatus === "SHIPPED"
       ? 2
       : liveStatus === "PREPARING"
       ? 1
@@ -174,9 +216,14 @@ export const OrderLiveSync = ({
     <div className="space-y-4 mb-5">
       <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <span className="text-xs font-bold uppercase tracking-wide text-neutral-700">
-            Seguimiento en tiempo real
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold uppercase tracking-wide text-neutral-700">
+              Seguimiento en tiempo real
+            </span>
+            <span className="rounded-full bg-neutral-900 px-2 py-0.5 text-[10px] font-bold text-white">
+              {liveChannel === "POS" ? "Mostrador POS" : "Tienda Web"}
+            </span>
+          </div>
           <span className="text-[11px] font-medium text-neutral-500">
             {liveStatus === "DELIVERED" || liveStatus === "CANCELLED"
               ? liveIsPaid
@@ -193,7 +240,7 @@ export const OrderLiveSync = ({
             Pedido cancelado — existencias devueltas al catálogo
           </div>
         ) : (
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-4 gap-2">
             {STEPS.map((step, idx) => {
               const active = idx <= currentIndex;
               return (
@@ -226,6 +273,27 @@ export const OrderLiveSync = ({
         <IoCardOutline size={24} />
         <span className="mx-2">{statusBadge.label}</span>
       </div>
+
+      {(liveTrackingNumber || liveDeliveryPin) && liveStatus !== "CANCELLED" && (
+        <div className="rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-xs text-blue-950 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            {liveTrackingNumber ? (
+              <p>
+                <strong>Guía ({liveCarrierName || "Reparto"}):</strong>{" "}
+                <span className="font-mono font-bold">{liveTrackingNumber}</span>
+                {liveShippedAt ? ` · Despachado ${formatDate(liveShippedAt)}` : ""}
+              </p>
+            ) : (
+              <p>Entrega protegida con PIN personal</p>
+            )}
+          </div>
+          {liveDeliveryPin && (
+            <span className="rounded-lg bg-white border border-blue-300 px-2.5 py-1 font-mono font-bold text-blue-900">
+              PIN entrega: {liveDeliveryPin}
+            </span>
+          )}
+        </div>
+      )}
 
       {livePaidAt && (
         <p className="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">

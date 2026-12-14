@@ -9,6 +9,7 @@ interface Order {
   total: number;
   isPaid: boolean;
   status: string;
+  channel?: string;
   deliveryMethod: string;
   paymentMethod: string;
   cardBrand?: string | null;
@@ -30,6 +31,11 @@ const getStatusBadge = (status: string, isPaid: boolean) => {
       return {
         label: isPaid ? "Pagada · En preparación" : "En preparación",
         cls: "text-amber-700 bg-amber-50 border-amber-200",
+      };
+    case "SHIPPED":
+      return {
+        label: isPaid ? "Pagada · En camino" : "En camino",
+        cls: "text-blue-700 bg-blue-50 border-blue-200",
       };
     case "DELIVERED":
       return {
@@ -88,7 +94,12 @@ export const OrdersTable = ({ orders }: Props) => {
                 className="hover:bg-gray-50/50 transition-colors"
               >
                 <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">
-                  {order.id.split("-")[0].toUpperCase()}
+                  <div className="flex items-center gap-1.5">
+                    <span>{order.id.split("-")[0].toUpperCase()}</span>
+                    <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-bold text-neutral-700 border border-neutral-200">
+                      {order.channel === "POS" ? "POS" : "WEB"}
+                    </span>
+                  </div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
                   {order.OrderAddress

@@ -3,8 +3,9 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { calculateOrderPricing, type AppliedCouponSummary } from "@/lib/pricing";
 import { Address } from "@/interfaces";
-import { DeliveryMethod, PaymentMethod, Prisma, Size } from "@prisma/client";
+import { DeliveryMethod, OrderChannel, PaymentMethod, Prisma, Size } from "@prisma/client";
 
 class OrderValidationError extends Error {}
 
@@ -19,6 +20,7 @@ interface PlaceOrderDto {
   address: Address;
   paymentMethod: PaymentMethod;
   expectedTotal: number;
+  couponCode?: string;
   idempotencyKey?: string;
 }
 
@@ -42,10 +44,14 @@ export const placeOrder = async (dto: PlaceOrderDto) => {
   const userId = (session.user as { id?: string }).id;
   if (!userId) return { ok: false, message: "No hay sesión de usuario activa" };
 
-  const { orderItems, address, paymentMethod, expectedTotal, idempotencyKey } = dto;
+  const { orderItems, address, paymentMethod, expectedTotal, couponCode, idempotencyKey } = dto;
   const cleanIdempotencyKey =
     typeof idempotencyKey === "string" && idempotencyKey.trim().length > 0
       ? idempotencyKey.trim().slice(0, 100)
+      : undefined;
+  const cleanCouponCode =
+    typeof couponCode === "string" && couponCode.trim().length > 0
+      ? couponCode.trim().toUpperCase().slice(0, 24)
       : undefined;
 
   if (!Array.isArray(orderItems) || orderItems.length === 0) {
@@ -116,17 +122,27 @@ export const placeOrder = async (dto: PlaceOrderDto) => {
       }
     }
 
-    // Iniciar transacción de base de datos
     const transaction = await prisma.$transaction(async (tx) => {
       const zone = await tx.deliveryZone.findUnique({ where: { id: address.zoneId } });
       if (!zone) throw new OrderValidationError("Selecciona una zona de entrega válida");
-      const deliveryMethod = zone.name.toLowerCase().includes("retiro")
-        ? DeliveryMethod.PICKUP
-        : DeliveryMethod.DELIVERY;
-      const lines: Array<OrderItemDto & { price: number }> = [];
+      const isPickup = zone.name.toLowerCase().includes("retiro");
+      const deliveryMethod = isPickup ? DeliveryMethod.PICKUP : DeliveryMethod.DELIVERY;
 
-      // Use the same lock order for checkouts that share products.
-      for (const item of orderItems.toSorted((a, b) => a.productId.localeCompare(b.productId))) {
+      const lines: Array<
+        OrderItemDto & {
+          price: number;
+          sku: string | null;
+          variantId: string | null;
+          previousStock: number;
+          newStock: number;
+          title: string;
+        }
+      > = [];
+
+      // Orden determinístico de bloqueo para evitar deadlocks en checkouts concurrentes
+      for (const item of orderItems.toSorted((a, b) =>
+        `${a.productId}:${a.size}`.localeCompare(`${b.productId}:${b.size}`)
+      )) {
         if (!Number.isSafeInteger(item.quantity) || item.quantity <= 0) {
           throw new OrderValidationError("La cantidad de cada artículo debe ser un entero positivo");
         }
@@ -142,6 +158,28 @@ export const placeOrder = async (dto: PlaceOrderDto) => {
           throw new OrderValidationError(`La talla seleccionada no está disponible para "${product.title}"`);
         }
 
+        // Descuento por variante SKU cuando existe la talla en ProductVariant
+        const variant = await tx.productVariant.findUnique({
+          where: { productId_size: { productId: item.productId, size: item.size } },
+        });
+
+        let previousStock = product.inStock;
+        let newStock = product.inStock - item.quantity;
+
+        if (variant) {
+          const variantUpdated = await tx.productVariant.updateMany({
+            where: { id: variant.id, stock: { gte: item.quantity } },
+            data: { stock: { decrement: item.quantity } },
+          });
+          if (variantUpdated.count !== 1) {
+            throw new OrderValidationError(
+              `Sin existencias suficientes de "${product.title}" en talla ${item.size}`
+            );
+          }
+          previousStock = variant.stock;
+          newStock = variant.stock - item.quantity;
+        }
+
         const updated = await tx.product.updateMany({
           where: { id: item.productId, inStock: { gte: item.quantity } },
           data: { inStock: { decrement: item.quantity } },
@@ -151,34 +189,91 @@ export const placeOrder = async (dto: PlaceOrderDto) => {
             `El producto "${product.title}" no cuenta con suficiente inventario`
           );
         }
+
         lines.push({
           productId: item.productId,
           quantity: item.quantity,
           size: item.size,
           price: Math.round(product.price * 100),
+          sku: variant?.sku ?? null,
+          variantId: variant?.id ?? null,
+          previousStock,
+          newStock,
+          title: product.title,
         });
       }
 
-      const subTotal = lines.reduce((sum, item) => sum + item.price * item.quantity, 0);
-      const tax = Math.round(subTotal * 0.16);
-      const deliveryFee = Math.round(zone.deliveryFee * 100);
-      const total = subTotal + tax + deliveryFee;
-      if (Math.round(expectedTotal * 100) !== total) {
-        throw new OrderValidationError("El total cambió. Actualiza el carrito y revisa el importe antes de confirmar.");
+      const subTotalCents = lines.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+      let appliedCoupon: AppliedCouponSummary | null = null;
+      if (cleanCouponCode) {
+        const dbCoupon = await tx.coupon.findUnique({ where: { code: cleanCouponCode } });
+        if (!dbCoupon || !dbCoupon.isActive) {
+          throw new OrderValidationError(`El cupón "${cleanCouponCode}" no es válido o ya no está activo`);
+        }
+        if (dbCoupon.expiresAt && dbCoupon.expiresAt.getTime() < Date.now()) {
+          throw new OrderValidationError(`El cupón "${cleanCouponCode}" ya expiró`);
+        }
+        if (subTotalCents < Math.round(dbCoupon.minOrderAmount * 100)) {
+          throw new OrderValidationError(
+            `El cupón "${cleanCouponCode}" requiere una compra mínima de $${dbCoupon.minOrderAmount.toFixed(2)} MXN`
+          );
+        }
+
+        if (dbCoupon.maxUses !== null) {
+          const bumped = await tx.coupon.updateMany({
+            where: { id: dbCoupon.id, isActive: true, usedCount: { lt: dbCoupon.maxUses } },
+            data: { usedCount: { increment: 1 } },
+          });
+          if (bumped.count !== 1) {
+            throw new OrderValidationError(`El cupón "${cleanCouponCode}" alcanzó su límite de usos`);
+          }
+        } else {
+          await tx.coupon.update({
+            where: { id: dbCoupon.id },
+            data: { usedCount: { increment: 1 } },
+          });
+        }
+
+        appliedCoupon = {
+          code: dbCoupon.code,
+          type: dbCoupon.type,
+          value: dbCoupon.value,
+          minOrderAmount: dbCoupon.minOrderAmount,
+          description: dbCoupon.description,
+        };
+      }
+
+      const pricing = calculateOrderPricing({
+        subTotalCents,
+        baseDeliveryFeeCents: Math.round(zone.deliveryFee * 100),
+        isPickup,
+        coupon: appliedCoupon,
+      });
+
+      if (Math.round(expectedTotal * 100) !== pricing.totalCents) {
+        throw new OrderValidationError(
+          "El total cambió. Actualiza el carrito y revisa el importe antes de confirmar."
+        );
       }
 
       const itemsInOrder = orderItems.reduce((acc, item) => acc + item.quantity, 0);
+      const deliveryPin = String(Math.floor(1000 + Math.random() * 9000));
 
       const order = await tx.order.create({
         data: {
           userId,
-          subTotal: subTotal / 100,
-          tax: tax / 100,
-          deliveryFee: deliveryFee / 100,
-          total: total / 100,
+          subTotal: pricing.subTotal,
+          discountAmount: pricing.discountAmount,
+          couponCode: appliedCoupon?.code ?? null,
+          tax: pricing.tax,
+          deliveryFee: pricing.deliveryFee,
+          total: pricing.total,
           itemsInOrder,
           deliveryMethod,
           paymentMethod,
+          channel: OrderChannel.WEB,
+          deliveryPin,
           status: "PENDING_PAYMENT",
           isPaid: false,
           idempotencyKey: cleanIdempotencyKey ?? null,
@@ -187,6 +282,7 @@ export const placeOrder = async (dto: PlaceOrderDto) => {
               productId: item.productId,
               quantity: item.quantity,
               size: item.size,
+              sku: item.sku,
               price: item.price / 100,
             })),
           },
@@ -209,6 +305,21 @@ export const placeOrder = async (dto: PlaceOrderDto) => {
           city: "Tlapa de Comonfort",
           state: "Guerrero",
         },
+      });
+
+      const shortFolio = order.id.split("-")[0]?.toUpperCase() || order.id;
+      await tx.stockMovement.createMany({
+        data: lines.map((line) => ({
+          productId: line.productId,
+          variantId: line.variantId,
+          orderId: order.id,
+          type: "WEB_SALE_OUT",
+          quantity: -line.quantity,
+          previousStock: line.previousStock,
+          newStock: line.newStock,
+          note: `Venta web orden #${shortFolio} (${line.sku || line.size})`,
+          createdBy: userId,
+        })),
       });
 
       return order;

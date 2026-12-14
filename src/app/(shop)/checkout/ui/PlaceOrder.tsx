@@ -5,7 +5,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PaymentMethod } from "@prisma/client";
-import { IoArrowBackOutline, IoLocationOutline } from "react-icons/io5";
+import { IoArrowBackOutline, IoLocationOutline, IoPricetagOutline } from "react-icons/io5";
+import { validateCoupon } from "@/actions/coupon/coupon-actions";
+import {
+  calculateOrderPricing,
+  FREE_SHIPPING_THRESHOLD_MXN,
+  type AppliedCouponSummary,
+} from "@/lib/pricing";
 import { useAddressStore, useCartStore } from "@/store";
 import { buildGoogleMapsUrl, formatSizeLabel, resolveProductImage } from "@/utils";
 
@@ -52,6 +58,10 @@ export const PlaceOrder = ({ zones }: Props) => {
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("CASH_ON_DELIVERY");
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<AppliedCouponSummary | null>(null);
+  const [couponMsg, setCouponMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [validatingCoupon, setValidatingCoupon] = useState(false);
   const idempotencyKeyRef = useRef<string>("");
 
   const cart = useCartStore((state) => state.cart);
@@ -64,12 +74,10 @@ export const PlaceOrder = ({ zones }: Props) => {
       typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
         ? crypto.randomUUID()
         : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  }, [cartSignature, paymentMethod]);
+  }, [cartSignature, paymentMethod, appliedCoupon?.code]);
 
   const subTotalCents = cart.reduce((sum, item) => sum + Math.round(item.price * 100) * item.quantity, 0);
-  const taxCents = Math.round(subTotalCents * 0.16);
   const subTotal = subTotalCents / 100;
-  const tax = taxCents / 100;
   const itemsInCart = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   useEffect(() => {
@@ -93,18 +101,46 @@ export const PlaceOrder = ({ zones }: Props) => {
   }
 
   const selectedZone = zones.find((z) => z.id === address.zoneId);
-  const deliveryFeeCents = Math.round((selectedZone?.deliveryFee ?? 0) * 100);
-  const deliveryFee = deliveryFeeCents / 100;
+  const baseDeliveryFeeCents = Math.round((selectedZone?.deliveryFee ?? 0) * 100);
   const isPickup = selectedZone?.name.toLowerCase().includes("retiro") || false;
   const mapsUrl = buildGoogleMapsUrl(address.latitude, address.longitude);
 
-  const total = (subTotalCents + taxCents + deliveryFeeCents) / 100;
+  const pricing = calculateOrderPricing({
+    subTotalCents,
+    baseDeliveryFeeCents,
+    isPickup,
+    coupon: appliedCoupon,
+  });
+
+  const tax = pricing.tax;
+  const deliveryFee = pricing.deliveryFee;
+  const total = pricing.total;
 
   const formatCurrency = (value: number) =>
     new Intl.NumberFormat("es-MX", {
       style: "currency",
       currency: "MXN",
     }).format(value);
+
+  const handleApplyCoupon = async (codeOverride?: string) => {
+    const codeToTry = (codeOverride ?? couponInput).trim().toUpperCase();
+    if (!codeToTry) return;
+    setCouponInput(codeToTry);
+    setValidatingCoupon(true);
+    setCouponMsg(null);
+    const res = await validateCoupon(codeToTry, subTotal);
+    setValidatingCoupon(false);
+    setCouponMsg({ ok: res.ok, text: res.message });
+    if (res.ok && res.coupon) {
+      setAppliedCoupon(res.coupon);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponInput("");
+    setCouponMsg(null);
+  };
 
   const onPlaceOrder = async () => {
     setIsPlacingOrder(true);
@@ -124,6 +160,7 @@ export const PlaceOrder = ({ zones }: Props) => {
         address,
         paymentMethod,
         expectedTotal: total,
+        couponCode: appliedCoupon?.code,
         idempotencyKey: idempotencyKeyRef.current,
       });
 
@@ -242,13 +279,96 @@ export const PlaceOrder = ({ zones }: Props) => {
             })}
           </div>
 
+          <h2 className="text-lg font-bold mb-3 border-b border-neutral-100 pb-2">Cupón promocional</h2>
+          <div className="mb-5 space-y-2.5">
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <IoPricetagOutline className="w-4 h-4 text-neutral-400 absolute left-3 top-3.5" />
+                <input
+                  type="text"
+                  value={couponInput}
+                  onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                  placeholder="Ej. BIENVENIDO10"
+                  maxLength={24}
+                  disabled={Boolean(appliedCoupon) || validatingCoupon}
+                  className="w-full min-h-[44px] rounded-xl border border-neutral-300 bg-neutral-50 pl-9 pr-3 text-base uppercase text-neutral-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-neutral-900 disabled:opacity-70"
+                />
+              </div>
+              {appliedCoupon ? (
+                <button
+                  type="button"
+                  onClick={handleRemoveCoupon}
+                  className="min-h-[44px] px-4 rounded-xl border border-red-300 text-xs font-bold text-red-700 hover:bg-red-50"
+                >
+                  Quitar
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={validatingCoupon || !couponInput.trim()}
+                  onClick={() => void handleApplyCoupon()}
+                  className="min-h-[44px] px-4 rounded-xl bg-neutral-900 text-white text-xs font-bold hover:bg-neutral-800 disabled:bg-neutral-400"
+                >
+                  {validatingCoupon ? "Validando..." : "Aplicar"}
+                </button>
+              )}
+            </div>
+
+            {!appliedCoupon && (
+              <div className="flex flex-wrap gap-1.5">
+                {["BIENVENIDO10", "TLAPA50", "ENVIOGRATIS"].map((sampleCode) => (
+                  <button
+                    key={sampleCode}
+                    type="button"
+                    onClick={() => void handleApplyCoupon(sampleCode)}
+                    className="rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-[11px] font-semibold text-neutral-700 hover:bg-neutral-100"
+                  >
+                    Probar {sampleCode}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {couponMsg && (
+              <p
+                className={`text-xs font-semibold rounded-lg px-3 py-2 ${
+                  couponMsg.ok
+                    ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                    : "bg-red-50 text-red-700 border border-red-200"
+                }`}
+              >
+                {couponMsg.text}
+              </p>
+            )}
+          </div>
+
           <h2 className="text-lg font-bold mb-3 border-b border-neutral-100 pb-2">Resumen de orden</h2>
+          {!isPickup && (
+            <p className="mb-3 rounded-lg bg-neutral-50 border border-neutral-200 px-3 py-2 text-xs text-neutral-700">
+              {pricing.qualifiesFreeShipping
+                ? "¡Envío local gratis aplicado!"
+                : `Envío gratis automático en compras desde ${formatCurrency(
+                    FREE_SHIPPING_THRESHOLD_MXN
+                  )} (te faltan ${formatCurrency(pricing.amountForFreeShippingCents / 100)}).`}
+            </p>
+          )}
           <div className="grid grid-cols-2 gap-y-2 text-sm mb-5">
             <span>No. Productos</span>
             <span className="text-right font-medium">{itemsInCart} artículos</span>
 
             <span>Subtotal</span>
             <span className="text-right font-medium">{formatCurrency(subTotal)}</span>
+
+            {pricing.discountAmount > 0 && (
+              <>
+                <span className="text-emerald-700 font-semibold">
+                  Descuento ({appliedCoupon?.code})
+                </span>
+                <span className="text-right font-semibold text-emerald-700">
+                  -{formatCurrency(pricing.discountAmount)}
+                </span>
+              </>
+            )}
 
             <span>Impuestos (16% IVA)</span>
             <span className="text-right font-medium text-neutral-500">{formatCurrency(tax)}</span>
@@ -269,6 +389,18 @@ export const PlaceOrder = ({ zones }: Props) => {
               {errorMessage}
             </div>
           )}
+
+          <p className="mb-3 text-[11px] leading-relaxed text-neutral-500">
+            Al confirmar tu pedido aceptas los{" "}
+            <Link href="/legal/terminos" className="underline font-semibold text-neutral-700">
+              Términos y Condiciones (PROFECO)
+            </Link>{" "}
+            y el{" "}
+            <Link href="/legal/privacidad" className="underline font-semibold text-neutral-700">
+              Aviso de Privacidad (LFPDPPP)
+            </Link>
+            . Todos los importes incluyen IVA en MXN.
+          </p>
 
           <div className="space-y-2.5">
             <button

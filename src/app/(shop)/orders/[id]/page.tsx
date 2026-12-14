@@ -97,6 +97,11 @@ export default async function OrderDetailPage({ params }: Props) {
           initialIsPaid={order.isPaid}
           initialUpdatedAt={order.updatedAt.toISOString()}
           initialPaidAt={order.paidAt ? order.paidAt.toISOString() : null}
+          initialShippedAt={order.shippedAt ? order.shippedAt.toISOString() : null}
+          initialCarrierName={order.carrierName ?? null}
+          initialTrackingNumber={order.trackingNumber ?? null}
+          initialDeliveryPin={order.deliveryPin ?? null}
+          initialChannel={order.channel}
           initialDeliveredAt={order.deliveredAt ? order.deliveredAt.toISOString() : null}
           initialCancelledAt={order.cancelledAt ? order.cancelledAt.toISOString() : null}
           initialCancellationReason={order.cancellationReason ?? null}
@@ -118,7 +123,10 @@ export default async function OrderDetailPage({ params }: Props) {
 
                 <div>
                   <p className="font-semibold text-neutral-900 text-sm sm:text-base">{item.product.title}</p>
-                  <p className="text-neutral-600 text-xs sm:text-sm">Talla: {formatSizeLabel(item.size)}</p>
+                  <p className="text-neutral-600 text-xs sm:text-sm">
+                    Talla: {formatSizeLabel(item.size)}
+                    {item.sku ? ` · SKU ${item.sku}` : ""}
+                  </p>
                   <p className="text-xs sm:text-sm font-medium">
                     {formatCurrency(item.price)} x {item.quantity}
                   </p>
@@ -189,6 +197,17 @@ export default async function OrderDetailPage({ params }: Props) {
 
               <span>Subtotal</span>
               <span className="text-right font-medium">{formatCurrency(order.subTotal)}</span>
+
+              {order.discountAmount > 0 && (
+                <>
+                  <span className="text-emerald-700 font-semibold">
+                    Descuento{order.couponCode ? ` (${order.couponCode})` : ""}
+                  </span>
+                  <span className="text-right font-semibold text-emerald-700">
+                    -{formatCurrency(order.discountAmount)}
+                  </span>
+                </>
+              )}
 
               <span>Impuestos (16% IVA)</span>
               <span className="text-right font-medium text-neutral-500">{formatCurrency(order.tax)}</span>

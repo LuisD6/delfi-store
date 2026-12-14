@@ -1,6 +1,6 @@
 # Estado compartido de Delfi Store
 
-Actualizado el 12 de diciembre de 2026 por Antigravity tras completar el **Incremento 7 (Cierre técnico 50/50 de `CHEK_LISK.pdf` + Batería real integral de pruebas para Tema VI)** sobre la base desplegada en **Incremento 6** y el hotfix móvil `4e16e66`. Este registro permite continuar desde Antigravity o relevar a ChatGPT / Codex sin perder avance. El chat completo se conserva en cada aplicación por separado.
+Actualizado el 14 de diciembre de 2026 por Antigravity tras completar el **Incremento 8A (Núcleo Omnicanal de Negocio Real: SKUs/Kardex + POS Mostrador + Cupones + Logística/PIN)** sobre la base verificada del Incremento 7 (`61b6ea8`). Este registro permite continuar desde Antigravity o relevar a ChatGPT / Codex sin perder avance. El chat completo se conserva en cada aplicación por separado.
 
 ## Catálogo para la presentación
 
@@ -134,11 +134,21 @@ El 12 de diciembre de 2026 se cubrieron los criterios restantes del instrumento 
   - **Rendimiento y estrés (`580` peticiones locales + `10` en Vercel producción, `100%` exitosas / `0` errores):** Normal (`1` usuario) `/api/health` `1.72 ms` (`579.19 req/s`), `/` `60.66 ms`; Alto (`40` concurrentes) `/api/health` `27.66 ms` (`1303.92 req/s`), `/` `284.59 ms` (`139.81 req/s`); Producción Vercel `/` `245.57 ms` (`p95 280.81 ms`).
   - BD local restaurada a su conteo base exacto (`Product=69`, `Category=9`, `DeliveryZone=16`, `User=2`, `Order=5`) y puertos `3000`/`5433` cerrados limpiamente.
 
-## Siguiente incremento concreto (Plan por incrementos — Cierre ISC-1205)
+### Incremento 8A (Núcleo Omnicanal de Negocio Real — COMPLETADO)
+El 14 de diciembre de 2026 se implementó y verificó en vivo el primer bloque de capacidades empresariales descritas en `informe_ecommerce_omnicanal_completo.md` para que **Delfi Store** opere en entorno de práctica como negocio real serio (`$0 MXN`):
+- **Base de datos y backfill no destructivo (`prisma/schema.prisma`, `prisma/migrations/20261214040000_omnichannel_business_core/migration.sql`, `scripts/backfill-omnichannel.ts`):** Agregados estado `SHIPPED`, `OrderChannel` (`WEB` / `POS`), `StockMovementType`, `CouponType`, `ReturnStatus`, `ReturnResolution` y los 5 modelos nuevos `ProductVariant` (`253` SKUs y códigos de barras `75090...`), `StockMovement` (`65` saldos iniciales + movimientos en vivo), `Coupon` (`BIENVENIDO10`, `TLAPA50`, `ENVIOGRATIS`), `ReturnRequest` e `InvoiceRequest`, con `0` discrepancias entre `SUM(ProductVariant.stock)` y `Product.inStock` (`69` productos, `1,403` unidades).
+- **Motor de precios, cupones y logística (`src/lib/pricing.ts`, `src/actions/coupon/coupon-actions.ts`, `place-order.ts`, `update-order-status.ts`, `cancel-own-order.ts`, `PlaceOrder.tsx`, `OrderLiveSync.tsx`, `OrderAdminActions.tsx`):** Descuento atómico por SKU/talla, envío gratis automático desde `$899 MXN`, aplicación de cupones con contador atómico de usos, generación de `deliveryPin` de 4 dígitos, estado `SHIPPED` (*En camino* con paquetería y guía) y asientos automáticos en `StockMovement` (`WEB_SALE_OUT`, `POS_SALE_OUT`, `CANCEL_RESTORE`).
+- **Módulos operativos Admin (`Sidebar.tsx`):**
+  - `/admin/pos` (`src/actions/pos/pos-actions.ts`, `PosTerminalClient.tsx`): Caja Mostrador conectada al mismo inventario web, lectura por SKU/código de barras con `Enter`, Corte de Caja X del día (POS/Web y por método de pago), cálculo de cambio en efectivo y ticket térmico imprimible de 80 mm (`POS-YYYYMMDD-...`).
+  - `/admin/inventory` (`src/actions/inventory/inventory-actions.ts`, `InventoryKardexClient.tsx`): Control por SKU/código de barras, alertas de stock bajo (`<= 3`), ajustes (`PURCHASE_IN`, `RETURN_IN`, `ADJUSTMENT`, `SHRINKAGE`) e historial Kardex inmutable.
+  - `/admin/coupons` (`CouponsManager.tsx`): CRUD operativo de cupones.
+- **Verificación:** `npm run lint` (`0`), `npx tsc --noEmit --incremental false` (`0`), `npm run build` (`33` rutas, `exit 0`) y `verify_inc8a.mjs` en Edge headless sobre `next start` + PostgreSQL 17 (`5433`): venta POS descontando SKU y generando Kardex `POS_SALE_OUT`, compra web con cupón `BIENVENIDO10` + `deliveryPin`, transición `SHIPPED`, cancelación con `CANCEL_RESTORE`, RBAC cliente bloqueado en las 3 rutas admin nuevas, responsive `390×844` sin overflow, `0` errores HTTP 5xx y capturas en `docs/evidencias/inc8a/`. Conteos restaurados exactamente al estado base y puertos `3000`/`5433` cerrados.
 
-1. **Incremento 8 (Siguiente turno inmediato):** Generar en DOCX editable + PDF exportado vía Word COM (con revisión visual completa de paginación y portada oficial ITSM) las **4 actividades de Tema VI** antes del cierre (**19 dic 2026**): `Casarez_JoseLuis_U6_Act_17`, `Act_18`, `Act_19` (incluyendo evidencia para `CHEK_LISK.pdf` 50/50) y `Act_20` (18 secciones con diagramas de colaboración, secuencia, manual técnico y de usuario), copiándolas en `output/unidad-06/` y OneDrive `UNIDAD 6\`.
-2. **Incremento 9 (Posterior):** Elaborar documentos de recuperación de **Tema III** (`Act. 07, 08, 09`) y **Tema IV** (`Act. 10, 12, 13`) + armar paquete integral ordenado para entrega en **USB** y **Google Drive** (con `Act. 05, 06, 15, 16, 17–20` + APK Android) y preparar demostración presencial final.
-*(Nota operativa pendiente antes de defensa presencial: opcionalmente redesplegar Incremento 7 a Vercel si se quiere mostrar `/admin/orders` CSV/Respaldo en vivo desde producción, además de local.)*
+## Siguiente incremento concreto (Plan por incrementos — Nivel Negocio Real + Cierre ISC-1205)
+
+1. **Incremento 8B (Siguiente turno inmediato):** Completar la segunda mitad del informe omnicanal: **Portal de Autofacturación CFDI 4.0 (`/facturar` + XML descargable + Factura Global `XAXX010101000`)**, módulo de **Devoluciones y Cambios (`RMA` cliente + admin en `/orders/[id]` y `/admin/returns`)**, **Dashboard Ejecutivo `/admin`** (ventas Web vs POS, ticket promedio AOV, top productos, alertas stock bajo), **páginas legales México PROFECO / LFPDPPP (`/legal/terminos`, `/legal/privacidad`)** con enlaces desde Footer, **rate limiting en memoria** para `/api/auth` y pagos, migración SQL equivalente aplicada a **Supabase Cloud** y redespliegue en **Vercel (`https://delfi-store-nine.vercel.app`)**.
+2. **Incremento 9:** Documentación oficial **Tema VI (`Act. 17, 18, 19 + CHEK_LISK.pdf 50/50, Act. 20`)** en DOCX + PDF verificado vía Word COM (cierre Moodle **19 dic 2026**).
+3. **Incremento 10:** Recuperación Temas III–IV (`Act. 07–10, 12–13`) y paquete final ordenado para entrega en **USB** y **Google Drive**.
 
 ## Generación de documentos y revisión
 

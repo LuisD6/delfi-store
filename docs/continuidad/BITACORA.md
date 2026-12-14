@@ -1,5 +1,24 @@
 # Bitácora entre herramientas
 
+## 14 de diciembre de 2026 Antigravity — Incremento 8A (Núcleo Omnicanal: SKUs/Kardex + POS Mostrador + Cupones + Logística/PIN)
+
+Siguiendo la solicitud del alumno de llevar **Delfi Store** al funcionamiento de un negocio omnicanal real (`informe_ecommerce_omnicanal_completo.md`) en entorno de práctica de prueba real (`$0 MXN`), se implementó y verificó la primera fase estructural y operativa sin pérdida de datos previos.
+
+- **Esquema Prisma, migración SQL y backfill:**
+  - `prisma/schema.prisma` y `prisma/migrations/20261214040000_omnichannel_business_core/migration.sql`: añadidos estado `SHIPPED`, `OrderChannel` (`WEB`/`POS`), `StockMovementType`, `CouponType`, `ReturnStatus`, `ReturnResolution` y los modelos `ProductVariant`, `StockMovement`, `Coupon`, `ReturnRequest` e `InvoiceRequest`.
+  - `scripts/backfill-omnichannel.ts`: generó **253 variantes SKU/código de barras** en `ProductVariant`, **65 saldos iniciales** en `StockMovement` y **3 cupones** (`BIENVENIDO10`, `TLAPA50`, `ENVIOGRATIS`) con **0 discrepancias** de stock entre `ProductVariant` y `Product` (`69` productos, `1,403` unidades). *(Pendiente aplicar migración y backfill a Supabase Cloud y Vercel en Incremento 8B.)*
+- **Precios, cupones, inventario SKU y rastreo logístico:**
+  - `src/lib/pricing.ts`, `src/actions/coupon/coupon-actions.ts`, `src/actions/order/place-order.ts`, `src/actions/order/update-order-status.ts`, `src/actions/order/cancel-own-order.ts`.
+  - UI actualizada en `PlaceOrder.tsx` (cupones, envío gratis desde `$899 MXN`, enlaces legales), `OrderLiveSync.tsx` (`SHIPPED`, canal `POS`/`WEB`, guía y `deliveryPin` 4 dígitos), `OrderAdminActions.tsx` (despacho con paquetería/guía), `orders/[id]/page.tsx`, `status/route.ts` y `OrdersTable.tsx`.
+- **Nuevos módulos Admin (`src/components/ui/sidebar/Sidebar.tsx`, `src/actions/index.ts`):**
+  - `/admin/pos` (`src/actions/pos/pos-actions.ts`, `PosTerminalClient.tsx`): venta física conectada en tiempo real al stock SKU web, lector por código de barras/SKU, Corte de Caja X del día y ticket térmico imprimible de 80 mm (`POS-YYYYMMDD-...`).
+  - `/admin/inventory` (`src/actions/inventory/inventory-actions.ts`, `InventoryKardexClient.tsx`): tabla de SKUs con filtro stock bajo (`<= 3`), movimientos manuales y Kardex inmutable.
+  - `/admin/coupons` (`CouponsManager.tsx`): administración de cupones promocionales.
+- **Verificación real ejecutada:**
+  - `npm run lint` (`0`), `npx tsc --noEmit --incremental false` (`0`), `npm run build` (`exit 0`, `33` rutas).
+  - `verify_inc8a.mjs` en Edge headless (`next start` + PostgreSQL `5433`): venta POS (`POS_SALE_OUT`), compra web con `BIENVENIDO10` + `deliveryPin`, transición `SHIPPED`, cancelación con `CANCEL_RESTORE`, RBAC bloqueado para cliente, responsive `390×844` sin overflow, `0` errores HTTP 5xx, capturas en `docs/evidencias/inc8a/` (`01_admin_pos.png`, `02_admin_inventory_kardex.png`, `03_admin_coupons.png`). Conteos restaurados al estado base y puertos `3000`/`5433` cerrados.
+- **Siguiente paso:** Ejecutar **Incremento 8B** (CFDI 4.0 `/facturar` + RMA devoluciones + Dashboard Ejecutivo `/admin` + Legales PROFECO/LFPDPPP + Rate Limiting + migración a Supabase Cloud y despliegue en Vercel) y luego pasar al cierre documental **Tema VI** antes del 19 de diciembre.
+
 ## 12 de diciembre de 2026 (noche) Antigravity — Incremento 7 (Cierre técnico 50/50 `CHEK_LISK.pdf` + Batería real de pruebas Tema VI)
 
 Confirmado por el alumno cerrar primero la materia ISC-1205 del MTI. Raúl Cruz Romero de forma individual (manteniendo el caso académico **Tienda Ortiz / Delfi Store**), se inspeccionó Moodle (`Tema VI` abierto hasta el 19 dic 2026 + adjunto oficial `CHEK_LISK.pdf`), se implementaron las funcionalidades faltantes para cubrir `50/50` criterios y se ejecutó toda la batería de pruebas empíricas para alimentar los entregables de Tema VI.
