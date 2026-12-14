@@ -1,0 +1,198 @@
+{
+  "baseUrl": "https://delfi-store-nine.vercel.app",
+  "executedAt": "2026-12-14T11:54:12.454Z",
+  "publicChecks": [
+    {
+      "path": "/api/health",
+      "status": 200
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "status": 200
+    },
+    {
+      "path": "/sw.js",
+      "status": 200
+    },
+    {
+      "path": "/offline.html",
+      "status": 200
+    },
+    {
+      "path": "/icons/icon-192.png",
+      "status": 200
+    },
+    {
+      "path": "/icons/icon-512.png",
+      "status": 200
+    },
+    {
+      "path": "/icons/apple-touch-icon.png",
+      "status": 200
+    }
+  ],
+  "mobileLayoutChecks": [
+    {
+      "path": "/",
+      "sw": 390,
+      "iw": 390,
+      "totalImgs": 12,
+      "loadedImgs": 12
+    },
+    {
+      "path": "/search?q=bolsa",
+      "sw": 390,
+      "iw": 390,
+      "totalImgs": 1,
+      "loadedImgs": 1
+    },
+    {
+      "path": "/facturar",
+      "sw": 390,
+      "iw": 390,
+      "totalImgs": 0,
+      "loadedImgs": 0
+    },
+    {
+      "path": "/legal/terminos",
+      "sw": 390,
+      "iw": 390,
+      "totalImgs": 0,
+      "loadedImgs": 0
+    },
+    {
+      "path": "/legal/privacidad",
+      "sw": 390,
+      "iw": 390,
+      "totalImgs": 0,
+      "loadedImgs": 0
+    },
+    {
+      "path": "/legal/devoluciones",
+      "sw": 390,
+      "iw": 390,
+      "totalImgs": 0,
+      "loadedImgs": 0
+    }
+  ],
+  "rbacChecks": [
+    {
+      "route": "/admin",
+      "redirectedTo": "/"
+    },
+    {
+      "route": "/admin/pos",
+      "redirectedTo": "/"
+    },
+    {
+      "route": "/admin/inventory",
+      "redirectedTo": "/"
+    },
+    {
+      "route": "/admin/invoices",
+      "redirectedTo": "/"
+    },
+    {
+      "route": "/admin/returns",
+      "redirectedTo": "/"
+    },
+    {
+      "route": "/admin/coupons",
+      "redirectedTo": "/"
+    },
+    {
+      "csvStatus": 403,
+      "backupStatus": 403
+    }
+  ],
+  "stripeCouponParity": {
+    "sessionId": "cs_test_b0cDnMDAhVd08YxeXeJQjrKBZNCbAPCefxfKKlSbbDVHf06b3EdcgrwMx7",
+    "expectedTotalCents": 42612,
+    "stripeAmountTotal": 42612,
+    "matched": true
+  },
+  "simulatorFlow": {
+    "declinedKeptPending": true,
+    "approvedStatus": "PREPARING",
+    "receiptNumber": "DS-20261214-DDAD7C",
+    "cardLast4": "4242"
+  },
+  "cfdiFlow": {
+    "folioFiscal": "A5861651-FAF0-4B87-9AFA-A471D9CA6758",
+    "status": 200,
+    "ct": "application/xml; charset=utf-8",
+    "hasComprobante": true,
+    "hasVersion4": true
+  },
+  "adminRoutes": [
+    {
+      "route": "/admin",
+      "textLength": 1897
+    },
+    {
+      "route": "/admin/orders",
+      "textLength": 1388
+    },
+    {
+      "route": "/admin/pos",
+      "textLength": 3345
+    },
+    {
+      "route": "/admin/inventory",
+      "textLength": 15173
+    },
+    {
+      "route": "/admin/coupons",
+      "textLength": 1157
+    },
+    {
+      "route": "/admin/invoices",
+      "textLength": 1297
+    },
+    {
+      "route": "/admin/returns",
+      "textLength": 695
+    },
+    {
+      "route": "/admin/products",
+      "textLength": 2150
+    }
+  ],
+  "backupCheck": {
+    "status": 200,
+    "products": 0,
+    "hasPasswordField": false
+  },
+  "csvCheck": {
+    "status": 200,
+    "lines": 6
+  },
+  "liveShippingSync": {
+    "shippedStatus": "SHIPPED",
+    "trackingNumber": "DS-TLP-DDAD7C63",
+    "deliveredStatus": "DELIVERED"
+  },
+  "rmaFlow": {
+    "clientSubmitted": true,
+    "adminRestockedToKardex": true
+  },
+  "posFlow": {
+    "receiptNumber": "POS-20261214-80AF47",
+    "ticketRendered": true
+  },
+  "ids": {
+    "webOrderId": "ddad7c63-2967-48a9-a18f-1166f67a2e4d",
+    "folioFiscal": "A5861651-FAF0-4B87-9AFA-A471D9CA6758",
+    "posReceiptNumber": "POS-20261214-80AF47"
+  },
+  "clientErrors": {
+    "http5xx": [],
+    "consoleErrors": [],
+    "pageErrors": []
+  },
+  "adminErrors": {
+    "http5xx": [],
+    "consoleErrors": [],
+    "pageErrors": []
+  }
+}

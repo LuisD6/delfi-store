@@ -1,5 +1,25 @@
 # Bitácora entre herramientas
 
+## 14 de diciembre de 2026 Antigravity — Auditoría y Pruebas E2E Reales en Producción + 3 Correcciones Reales
+
+A petición del alumno (`"Bueno tu tambien haz las pruebas que consideres necesarias"`), se ejecutó una batería E2E real completa sobre **`https://delfi-store-nine.vercel.app`** + Supabase Cloud (`sjscprwgrxajtxnnvweo`) cubriendo PWA, móvil `390×844`, RBAC, checkout con cupón, Stripe Test Mode, simulador, CFDI 4.0 XML, panel admin, logística en vivo con PIN, RMA con Kardex y terminal POS, detectando y corrigiendo **3 errores reales de producción**:
+
+- **3 correcciones aplicadas, verificadas y desplegadas (commits locales en `main`, sin `git push`):**
+  1. **`61d5cce` — Paridad de cupón en Stripe Checkout Session:** `src/app/api/payments/stripe/create-session/route.ts` ahora crea un cupón `once` (`amount_off` en centavos MXN) en Stripe cuando `order.discountAmount > 0` y devuelve `amountTotal`. Confirmado en vivo con `BIENVENIDO10`: orden `$426.12` === `checkoutSession.amount_total = 42612`.
+  2. **`74b389e` — Unificación determinista de zona horaria (`America/Mexico_City`):** agregado `formatDateTimeMX` en `src/utils/product-helpers.ts` y aplicado en `Footer.tsx`, `OrderLiveSync.tsx`, `PaymentReceipt.tsx`, `FacturarClient.tsx`, `InventoryKardexClient.tsx`, `InvoicesAdminClient.tsx`, `PosTerminalClient.tsx` y `ReturnsAdminClient.tsx` para eliminar hydration mismatches (`#425`/`#418`/`#423`) entre Vercel SSR (`UTC`) y navegadores en México (`UTC-6`).
+  3. **`d844ffd` — Timestamp de `OrdersReportBar` en servidor:** `src/app/(shop)/admin/orders/page.tsx` calcula `generatedAt = formatDateTimeMX(new Date())` en el Server Component y lo pasa como prop a `src/app/(shop)/admin/orders/ui/OrdersReportBar.tsx`, eliminando los 10 `pageErrors` detectados específicamente en `/admin/orders`.
+- **Validación local y despliegue final en Vercel (`dpl_D99sDC8ccvT5TCNg62Lgd46q5LGa`):**
+  - `npm run lint` (`0`), `npx tsc --noEmit --incremental false` (`0`), `npm run build` (`0`, `30` entradas estáticas/dinámicas compiladas).
+  - Despliegue **`dpl_D99sDC8ccvT5TCNg62Lgd46q5LGa`** alcanzado estado **`READY`** en `https://delfi-store-nine.vercel.app` (`aliasError=null`).
+- **Resultados finales E2E en vivo (`verify_prod_live.mjs` -> `docs/evidencias/prod_live/`):**
+  - **`PROD_LIVE_PASS: true`**, `clientErrors: { http5xx: [], consoleErrors: [], pageErrors: [] }`, `adminErrors: { http5xx: [], consoleErrors: [], pageErrors: [] }`.
+  - Público/PWA (`200` en `/api/health`, `/manifest.webmanifest`, `/sw.js`, `/offline.html`, íconos) y layout `390×844` sin overflow ni imágenes rotas en `/`, `/search?q=bolsa`, `/facturar`, `/legal/*`.
+  - RBAC cliente redirigido a `/` en `/admin*` y bloqueado con `403` en CSV y backup JSON.
+  - Pago real Stripe Test Session (`42612 === 42612`), simulador rechazo (`PENDING_PAYMENT`) -> aprobación `4242` (`PREPARING`, recibo `DS-20261214-DDAD7C`), CFDI 4.0 XML (`A5861651-FAF0-4B87-9AFA-A471D9CA6758`, `200 application/xml`, `Version="4.0"`), `/admin*` sin fugas de contraseña, entrega en vivo (`SHIPPED` con guía `DS-TLP-DDAD7C63` -> `DELIVERED`), RMA reingresado al Kardex (`RETURN_IN`), y venta POS con ticket térmico `POS-20261214-80AF47` (inspeccionadas capturas `02_mobile_receipt_paid.png` y `05_desktop_admin_pos_ticket.png`).
+  - `get_runtime_errors` (`since: 1h`) -> `0` errores en ejecución.
+  - Limpieza quirúrgica en Supabase Cloud (`sjscprwgrxajtxnnvweo`) restaurando la línea base exacta (`products=69`, `variants=253`, `movements=65`, `coupons=3`, `orders=4`, `stock_mismatches=0`, `bienvenido_used=0`).
+- **Siguiente paso:** Confirmar si el alumno desea `git push` para sincronizar el repositorio GitHub/local y avanzar a **Incremento 9** (documentos DOCX/PDF oficiales de **Tema VI: Act. 17–20**, cierre 19 de diciembre de 2026).
+
 ## 14 de diciembre de 2026 Antigravity — Despliegue en la Nube (Supabase Cloud + Vercel Producción Inc. 7 + 8A + 8B)
 
 A petición del alumno (`"La 1 y hago pruebas yo"`), se publicó la versión completa de **Delfi Store** en la infraestructura gratuita (`$0 MXN`) sin perder registros previos ni requerir recompilación del APK.
