@@ -6,7 +6,6 @@ import {
   IoPrintOutline,
   IoServerOutline,
 } from "react-icons/io5";
-import { formatDateTimeMX } from "@/utils";
 
 interface OrderSummaryRow {
   id: string;
@@ -19,9 +18,10 @@ interface OrderSummaryRow {
 
 interface Props {
   orders: OrderSummaryRow[];
+  generatedAt: string;
 }
 
-export const OrdersReportBar = ({ orders }: Props) => {
+export const OrdersReportBar = ({ orders, generatedAt }: Props) => {
   const metrics = useMemo(() => {
     const totalOrders = orders.length;
     const paidCount = orders.filter(
@@ -49,8 +49,6 @@ export const OrdersReportBar = ({ orders }: Props) => {
     currency: "MXN",
   }).format(metrics.collectedRevenue);
 
-  const formattedDate = formatDateTimeMX(new Date());
-
   return (
     <section aria-label="Resumen operativo y exportación de órdenes" className="mt-5 mb-5">
       <div className="hidden print:block mb-4 border-b border-gray-300 pb-3">
@@ -58,7 +56,7 @@ export const OrdersReportBar = ({ orders }: Props) => {
           Delfi Store — Reporte Operativo de Órdenes
         </h2>
         <p className="text-xs text-gray-600">
-          Tienda Ortiz · Tlapa de Comonfort, Guerrero · Generado el {formattedDate}
+          Tienda Ortiz · Tlapa de Comonfort, Guerrero · Generado el {generatedAt}
         </p>
       </div>
 
