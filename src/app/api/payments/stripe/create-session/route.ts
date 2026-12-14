@@ -141,7 +141,30 @@ export async function POST(req: Request) {
     });
   }
 
+  const discountCents = Math.max(0, Math.round((order.discountAmount || 0) * 100));
+  const grossCents = lineItems.reduce(
+    (acc, li) => acc + (li.price_data?.unit_amount ?? 0) * (li.quantity ?? 1),
+    0
+  );
+  const safeDiscountCents = Math.min(discountCents, Math.max(0, grossCents - 100));
+
   try {
+    let discounts: Stripe.Checkout.SessionCreateParams.Discount[] | undefined;
+    if (safeDiscountCents > 0) {
+      const stripeCoupon = await stripe.coupons.create(
+        {
+          amount_off: safeDiscountCents,
+          currency: "mxn",
+          duration: "once",
+          name: order.couponCode ? `Cupón ${order.couponCode}` : "Descuento Delfi Store",
+        },
+        {
+          idempotencyKey: `coupon-${order.id}-${safeDiscountCents}`,
+        }
+      );
+      discounts = [{ coupon: stripeCoupon.id }];
+    }
+
     const checkoutSession = await stripe.checkout.sessions.create(
       {
         mode: "payment",
@@ -149,6 +172,7 @@ export async function POST(req: Request) {
         customer_email: sessionEmail || undefined,
         client_reference_id: order.id,
         line_items: lineItems,
+        ...(discounts ? { discounts } : {}),
         metadata: {
           orderId: order.id,
           userId: order.userId,
@@ -184,6 +208,7 @@ export async function POST(req: Request) {
       ok: true,
       url: checkoutSession.url,
       sessionId: checkoutSession.id,
+      amountTotal: checkoutSession.amount_total,
     });
   } catch (error) {
     console.error("Error al crear sesión de Stripe:", error);
