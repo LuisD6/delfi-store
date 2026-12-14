@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { resolveReturnRequest } from "@/actions/returns/return-actions";
-import { formatSizeLabel } from "@/utils";
+import { formatDateTimeMX, formatSizeLabel } from "@/utils";
 
 interface ReturnRow {
   id: string;
@@ -117,10 +117,7 @@ export const ReturnsAdminClient = ({ initialReturns }: Props) => {
                 </div>
 
                 <span className="text-xs text-neutral-500">
-                  {new Intl.DateTimeFormat("es-MX", {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  }).format(new Date(r.createdAt))}
+                  {formatDateTimeMX(r.createdAt)}
                 </span>
               </div>
 

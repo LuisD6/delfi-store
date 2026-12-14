@@ -6,6 +6,7 @@ import {
   IoPrintOutline,
   IoServerOutline,
 } from "react-icons/io5";
+import { formatDateTimeMX } from "@/utils";
 
 interface OrderSummaryRow {
   id: string;
@@ -48,10 +49,7 @@ export const OrdersReportBar = ({ orders }: Props) => {
     currency: "MXN",
   }).format(metrics.collectedRevenue);
 
-  const formattedDate = new Intl.DateTimeFormat("es-MX", {
-    dateStyle: "long",
-    timeStyle: "short",
-  }).format(new Date());
+  const formattedDate = formatDateTimeMX(new Date());
 
   return (
     <section aria-label="Resumen operativo y exportación de órdenes" className="mt-5 mb-5">

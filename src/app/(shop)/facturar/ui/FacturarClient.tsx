@@ -10,6 +10,7 @@ import {
   IoSparklesOutline,
 } from "react-icons/io5";
 import { SAT_REGIMENES, SAT_USOS_CFDI } from "@/lib/cfdi-xml";
+import { formatDateTimeMX } from "@/utils";
 
 interface IssuedInvoice {
   folioFiscal: string;
@@ -141,10 +142,7 @@ export const FacturarClient = () => {
               <p className="font-bold text-neutral-900">Folio Fiscal (UUID):</p>
               <p className="text-[11px] break-all text-neutral-700">{invoice.folioFiscal}</p>
               <p className="text-[11px] text-neutral-500 mt-0.5">
-                {new Intl.DateTimeFormat("es-MX", {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                }).format(new Date(invoice.createdAt))}
+                {formatDateTimeMX(invoice.createdAt)}
               </p>
             </div>
           </div>

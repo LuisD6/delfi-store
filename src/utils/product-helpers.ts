@@ -51,3 +51,20 @@ export const getPaymentMethodLabel = (method: string): string => {
       return method;
   }
 };
+
+export const formatDateTimeMX = (value: string | Date): string => {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Mexico_City",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const pick = (t: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === t)?.value ?? "00";
+  return `${pick("day")}/${pick("month")}/${pick("year")}, ${pick("hour")}:${pick("minute")}`;
+};

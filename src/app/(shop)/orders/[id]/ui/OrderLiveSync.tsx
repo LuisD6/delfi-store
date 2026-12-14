@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { IoCardOutline } from "react-icons/io5";
+import { formatDateTimeMX } from "@/utils";
 
 interface Props {
   orderId: string;
@@ -53,10 +54,7 @@ const getOrderStatusBadge = (status: string, isPaid: boolean) => {
 
 const formatDate = (value?: string | null) => {
   if (!value) return null;
-  return new Intl.DateTimeFormat("es-MX", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
+  return formatDateTimeMX(value);
 };
 
 export const OrderLiveSync = ({

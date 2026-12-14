@@ -7,7 +7,14 @@ export const Footer = () => {
     <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-neutral-600 px-4 mb-24 sm:mb-10 border-t border-neutral-100 pt-5">
       <Link href="/" className="text-neutral-900">
         <span className={`${titleFont.className} antialiased font-bold`}>Delfi</span>
-        <span> | Store © {new Date().getFullYear()}</span>
+        <span>
+          {" "}
+          | Store ©{" "}
+          {new Intl.DateTimeFormat("en-US", {
+            year: "numeric",
+            timeZone: "America/Mexico_City",
+          }).format(new Date())}
+        </span>
       </Link>
 
       <Link href="/facturar" className="hover:text-neutral-950 hover:underline">

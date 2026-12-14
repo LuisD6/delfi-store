@@ -14,7 +14,7 @@ import {
 } from "react-icons/io5";
 import { createPosSale, validateCoupon } from "@/actions";
 import { calculateOrderPricing, type AppliedCouponSummary } from "@/lib/pricing";
-import { formatSizeLabel } from "@/utils";
+import { formatDateTimeMX, formatSizeLabel } from "@/utils";
 
 interface VariantRow {
   id: string;
@@ -308,10 +308,7 @@ export const PosTerminalClient = ({ initialProducts, initialSummary }: Props) =>
             <p className="text-[11px] mt-1 font-bold">TICKET MOSTRADOR POS</p>
             <p className="text-[11px]">Folio: {ticket.receiptNumber}</p>
             <p className="text-[10px] text-neutral-600">
-              {new Intl.DateTimeFormat("es-MX", {
-                dateStyle: "short",
-                timeStyle: "short",
-              }).format(new Date(ticket.createdAt))}
+              {formatDateTimeMX(ticket.createdAt)}
             </p>
           </div>
 

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { IoDownloadOutline, IoReceiptOutline } from "react-icons/io5";
 import { emitGlobalInvoice } from "@/actions/invoice/invoice-actions";
+import { formatDateTimeMX } from "@/utils";
 
 interface InvoiceRow {
   id: string;
@@ -158,10 +159,7 @@ export const InvoicesAdminClient = ({ summary, invoices, uninvoicedOrders }: Pro
               invoices.map((inv) => (
                 <tr key={inv.id} className="hover:bg-neutral-50/70">
                   <td className="px-4 py-3 whitespace-nowrap text-xs text-neutral-600">
-                    {new Intl.DateTimeFormat("es-MX", {
-                      dateStyle: "short",
-                      timeStyle: "short",
-                    }).format(new Date(inv.createdAt))}
+                    {formatDateTimeMX(inv.createdAt)}
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">
                     <span

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { recordStockMovement } from "@/actions";
-import { formatSizeLabel } from "@/utils";
+import { formatDateTimeMX, formatSizeLabel } from "@/utils";
 
 interface VariantRow {
   id: string;
@@ -319,10 +319,7 @@ export const InventoryKardexClient = ({ summary, variants, movements }: Props) =
                 return (
                   <tr key={m.id}>
                     <td className="px-4 py-2.5 whitespace-nowrap text-neutral-500">
-                      {new Intl.DateTimeFormat("es-MX", {
-                        dateStyle: "short",
-                        timeStyle: "short",
-                      }).format(new Date(m.createdAt))}
+                      {formatDateTimeMX(m.createdAt)}
                     </td>
                     <td className="px-4 py-2.5 whitespace-nowrap">
                       <span className={`rounded-full px-2 py-0.5 font-bold ${badge.cls}`}>

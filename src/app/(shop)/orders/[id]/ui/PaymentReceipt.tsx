@@ -4,6 +4,7 @@ import Link from "next/link";
 import { IoDocumentTextOutline, IoPrintOutline, IoReceiptOutline } from "react-icons/io5";
 import {
   formatCurrencyMXN,
+  formatDateTimeMX,
   formatPaymentSummary,
   formatSizeLabel,
   getPaymentMethodLabel,
@@ -63,12 +64,7 @@ export const PaymentReceipt = ({
   total,
   items,
 }: Props) => {
-  const paidDateText = paidAt
-    ? new Intl.DateTimeFormat("es-MX", {
-        dateStyle: "medium",
-        timeStyle: "short",
-      }).format(new Date(paidAt))
-    : "Confirmado";
+  const paidDateText = paidAt ? formatDateTimeMX(paidAt) : "Confirmado";
 
   const cardOrChannelSummary = formatPaymentSummary(cardBrand, cardLast4);
   const methodDisplay = cardOrChannelSummary
