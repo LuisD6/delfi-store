@@ -1,6 +1,6 @@
 # Estado compartido de Delfi Store
 
-Actualizado el 14 de diciembre de 2026 por Antigravity tras completar el **Incremento 8A (Núcleo Omnicanal de Negocio Real: SKUs/Kardex + POS Mostrador + Cupones + Logística/PIN)** sobre la base verificada del Incremento 7 (`61b6ea8`). Este registro permite continuar desde Antigravity o relevar a ChatGPT / Codex sin perder avance. El chat completo se conserva en cada aplicación por separado.
+Actualizado el 14 de diciembre de 2026 por Antigravity tras completar el **Incremento 8B (Negocio Real Parte 2: CFDI 4.0 Sandbox + Devoluciones RMA + Dashboard Ejecutivo `/admin` + Legales PROFECO/LFPDPPP + Rate Limiting)** sobre la base de `a7e2744`. Con 8A y 8B el software omnicanal quedó **100 % completo y probado en local** (`41` rutas). Este registro permite continuar desde Antigravity o relevar a ChatGPT / Codex sin perder avance.
 
 ## Catálogo para la presentación
 
@@ -144,11 +144,21 @@ El 14 de diciembre de 2026 se implementó y verificó en vivo el primer bloque d
   - `/admin/coupons` (`CouponsManager.tsx`): CRUD operativo de cupones.
 - **Verificación:** `npm run lint` (`0`), `npx tsc --noEmit --incremental false` (`0`), `npm run build` (`33` rutas, `exit 0`) y `verify_inc8a.mjs` en Edge headless sobre `next start` + PostgreSQL 17 (`5433`): venta POS descontando SKU y generando Kardex `POS_SALE_OUT`, compra web con cupón `BIENVENIDO10` + `deliveryPin`, transición `SHIPPED`, cancelación con `CANCEL_RESTORE`, RBAC cliente bloqueado en las 3 rutas admin nuevas, responsive `390×844` sin overflow, `0` errores HTTP 5xx y capturas en `docs/evidencias/inc8a/`. Conteos restaurados exactamente al estado base y puertos `3000`/`5433` cerrados.
 
-## Siguiente incremento concreto (Plan por incrementos — Nivel Negocio Real + Cierre ISC-1205)
+### Incremento 8B (Negocio Real Parte 2: CFDI 4.0 + RMA + Dashboard Ejecutivo + Legales + Rate Limiting — COMPLETADO EN LOCAL)
+El 14 de diciembre de 2026 se completó el segundo bloque del informe omnicanal sobre `a7e2744` (`41` rutas compiladas en `npm run build`), dejando listo todo el software para operar en entorno de práctica real (`$0 MXN`):
+- **Seguridad y utilidades (`src/lib/rate-limit.ts`, `src/app/api/payments/stripe/create-session/route.ts`, `src/lib/cfdi-xml.ts`):** Ventana deslizante en memoria (`checkRateLimit`, `15 req / 5 min` por usuario+IP en Stripe Checkout Session → `429 Retry-After`) y generador XML UTF-8 CFDI 4.0 Sandbox (`TIOR000101AAA`, regímenes y usos SAT, sello de práctica sin validez fiscal).
+- **Autofacturación CFDI 4.0 y Factura Global (`/facturar`, `/admin/invoices`):**
+  - Endpoints `POST /api/invoices/emit` (rate limit `10 req / 5 min`, control de propiedad/ticket, idempotencia) y `GET /api/invoices/[folio]/xml` (`application/xml`, acceso restringido por dueño/admin/RFC).
+  - Acciones `getInvoicesAdmin` y `emitGlobalInvoice` (consolidado `XAXX010101000` al público general) en `src/actions/invoice/invoice-actions.ts`, UI `FacturarClient.tsx` + botón de autocompletado de prueba SAT y `InvoicesAdminClient.tsx`. Botón directo *Facturar (CFDI 4.0)* agregado en `PaymentReceipt.tsx` y ticket POS (`PosTerminalClient.tsx`).
+- **Devoluciones y Cambios RMA (`src/actions/returns/return-actions.ts`, `/orders/[id]`, `/admin/returns`):** Solicitud de cliente sobre órdenes `DELIVERED` (`OrderReturnRequestBox.tsx`), resolución administrativa (`APPROVED`/`REJECTED`/`COMPLETED`) con opción de reingreso atómico e idempotente al Kardex (`RETURN_IN`) actualizando `ProductVariant.stock` y `Product.inStock`.
+- **Dashboard Ejecutivo `/admin` y Marcos Legales (`src/actions/admin/dashboard-actions.ts`, `admin/page.tsx`, `/legal/*`, `Footer.tsx`, `Sidebar.tsx`):** KPIs financieros (ingresos, AOV, IVA 16 %, estimación de comisión Stripe, Web vs POS, alertas operativas, Top 5 productos), páginas reales de **Términos PROFECO (`/legal/terminos`)**, **Privacidad LFPDPPP (`/legal/privacidad`)** y **Cambios/Devoluciones (`/legal/devoluciones`)** enlazadas desde `Footer.tsx` y `PlaceOrder.tsx`.
+- **Verificación real:** `npm run lint` (`0`), `npx tsc --noEmit --incremental false` (`0`), `npm run build` (`0`, `41` rutas), `test_ratelimit_inc8b.ts` (`RATE_LIMIT_PASS`), y `verify_inc8b.mjs` sobre `next start` + PostgreSQL 17 (`5433`): emisión CFDI + descarga XML 4.0 Sandbox, solicitud RMA → aprobación con `RETURN_IN` y paridad exacta de stock, Dashboard Ejecutivo, RBAC bloqueado en `/admin*`, responsive `390×844` sin overflow, `0` errores HTTP 5xx y capturas inspeccionadas en `docs/evidencias/inc8b/`. Conteos limpios (`StockMismatches=0`, `Product=69`, `ProductVariant=253`, `Order=5`, `User=2`) y puertos `3000`/`5433` cerrados.
 
-1. **Incremento 8B (Siguiente turno inmediato):** Completar la segunda mitad del informe omnicanal: **Portal de Autofacturación CFDI 4.0 (`/facturar` + XML descargable + Factura Global `XAXX010101000`)**, módulo de **Devoluciones y Cambios (`RMA` cliente + admin en `/orders/[id]` y `/admin/returns`)**, **Dashboard Ejecutivo `/admin`** (ventas Web vs POS, ticket promedio AOV, top productos, alertas stock bajo), **páginas legales México PROFECO / LFPDPPP (`/legal/terminos`, `/legal/privacidad`)** con enlaces desde Footer, **rate limiting en memoria** para `/api/auth` y pagos, migración SQL equivalente aplicada a **Supabase Cloud** y redespliegue en **Vercel (`https://delfi-store-nine.vercel.app`)**.
-2. **Incremento 9:** Documentación oficial **Tema VI (`Act. 17, 18, 19 + CHEK_LISK.pdf 50/50, Act. 20`)** en DOCX + PDF verificado vía Word COM (cierre Moodle **19 dic 2026**).
-3. **Incremento 10:** Recuperación Temas III–IV (`Act. 07–10, 12–13`) y paquete final ordenado para entrega en **USB** y **Google Drive**.
+## Siguiente incremento concreto (Plan por incrementos — Despliegue Nube + Cierre ISC-1205)
+
+1. **Publicación en nube (opcional inmediato si el usuario conecta `vercel-plugin`):** Aplicar migración `20261214040000_omnichannel_business_core` + `scripts/backfill-omnichannel.ts` en **Supabase Cloud** y desplegar Incrementos 7 + 8A + 8B a `https://delfi-store-nine.vercel.app`.
+2. **Incremento 9 (Tema VI — cierre Moodle sábado 19 dic 2026):** Generar en DOCX editable + PDF verificado vía Word COM (portada oficial ITSM) las 4 actividades oficiales: `Casarez_JoseLuis_U6_Act_17`, `Act_18`, `Act_19` (`CHEK_LISK.pdf` 50/50 cubiertos) y `Act_20` (18 secciones + 6 diagramas + Manual Técnico y de Usuario).
+3. **Incremento 10:** Recuperación Temas III–IV (`Act. 07–10, 12–13`) y carpeta integral lista para **USB** y **Google Drive**.
 
 ## Generación de documentos y revisión
 
