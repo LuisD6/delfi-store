@@ -1,5 +1,24 @@
 # Bitácora entre herramientas
 
+## 15 de diciembre de 2026 Antigravity — Incremento 9 (Kit Presencial 7:00 AM MacBook + 2 iPhones y Entregables Oficiales Tema VI: Act. 17–20)
+
+A solicitud del alumno antes de salir al ITSM a las 7:00 AM para demostrar pruebas reales en vivo (MacBook + 2 iPhones) y explicar punto por punto la lista oficial `CHEK_LISK.pdf` impresa al MTI. Raúl Cruz Romero:
+
+- **Salud en vivo verificada:** `GET https://delfi-store-nine.vercel.app/api/health` → `200 {"status":"ok","database":"connected"}` (la MacBook y los iPhones operan directo contra Vercel + Supabase Cloud sin instalar entorno local).
+- **Scripts durables creados (`scripts/documentos/`):**
+  - `unidad06_common.py`: portada oficial ITSM, los 50 criterios verbatim de `CHEK_LISK.pdf`, 6 diagramas vectoriales (`use_case`, `er`, `relational`, `state`, `collaboration`, `sequence`), exportador Word COM y empaquetador seguro.
+  - `generar_u6_kit_presencial.py`, `generar_u6_act17.py`, `generar_u6_act18.py`, `generar_u6_act19.py` y `generar_u6_act20.py`.
+- **Documentos generados (`output/unidad-06/`), exportados a PDF con Word COM y auditados visualmente (`pypdfium2` + `read_file`):**
+  - `CHEK_LISK_Imprimir_Docente.docx/.pdf` (`5` págs.): formato oficial fiel para imprimir y entregar al docente.
+  - `Guia_Defensa_Presencial_50_Puntos.docx/.pdf` (`6` págs.): preparación MacBook + 2 iPhones, guion de 12 minutos en 7 actos y explicación punto por punto de `1.1–6.8`.
+  - `Casarez_JoseLuis_U6_Act_17.docx/.pdf` (`10` págs.): Caso práctico de pruebas (Caja Negra, Caja Blanca `19/19`, BD/RLS/Restore `9/9`, Seguridad/ZAP, Estrés `590` reqs, Usabilidad, Recuperación `SIGKILL`, `DEF-001..008`, Matriz 100 % y 8 preguntas).
+  - `Casarez_JoseLuis_U6_Act_18.docx/.pdf` (`5` págs.): Plan de entrega de pruebas, cierre del proyecto y Acta de Cierre Formal editable.
+  - `Casarez_JoseLuis_U6_Act_19.docx/.pdf` (`8` págs.): Software al 100 %, pantallas completas y lista `CHEK_LISK.pdf` 50/50.
+  - `Casarez_JoseLuis_U6_Act_20.docx/.pdf` (`16` págs.): Proyecto completo de 18 secciones con índice exacto, 6 diagramas vectoriales sin solapes (pulidos tras revisión PNG), código real, Manual Técnico y Manual de Usuario.
+- **Empaquetado y sincronización OneDrive (`UNIDAD 6`):** Creado `DelfiStore_Codigo_y_Evidencias_Mac.zip` (`521` archivos, `39,814,504` bytes, comprobado 0 archivos `.env`) y copiados los 14 archivos finales (6 DOCX + 6 PDF + ZIP + `TiendaRopa-android.apk`) a OneDrive `UNIDAD 6`.
+- **Bloqueos / Notas:** `git remote -v` continúa vacío en la PC local (no hay remoto `origin` configurado para `git push`).
+- **Siguiente paso:** Imprimir `CHEK_LISK_Imprimir_Docente.pdf`, realizar la defensa presencial en el ITSM, subir `Casarez_JoseLuis_U6_Act_17..20.pdf` a Moodle antes del sábado 19 dic 2026 (23:59) y avanzar luego a **Incremento 10** (recuperación Temas III–IV).
+
 ## 14 de diciembre de 2026 Antigravity — Auditoría y Pruebas E2E Reales en Producción + 3 Correcciones Reales
 
 A petición del alumno (`"Bueno tu tambien haz las pruebas que consideres necesarias"`), se ejecutó una batería E2E real completa sobre **`https://delfi-store-nine.vercel.app`** + Supabase Cloud (`sjscprwgrxajtxnnvweo`) cubriendo PWA, móvil `390×844`, RBAC, checkout con cupón, Stripe Test Mode, simulador, CFDI 4.0 XML, panel admin, logística en vivo con PIN, RMA con Kardex y terminal POS, detectando y corrigiendo **3 errores reales de producción**:
