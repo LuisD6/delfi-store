@@ -8,9 +8,13 @@ final class StripeWebAuth: NSObject, ASWebAuthenticationPresentationContextProvi
 
     func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        return scenes.flatMap(\.windows).first(where: \.isKeyWindow)
-            ?? scenes.first?.windows.first
-            ?? ASPresentationAnchor()
+        if let window = scenes.flatMap(\.windows).first(where: \.isKeyWindow) ?? scenes.first?.windows.first {
+            return window
+        }
+        if let scene = scenes.first {
+            return UIWindow(windowScene: scene)
+        }
+        preconditionFailure("No hay UIWindowScene activa para presentar Stripe Checkout.")
     }
 
     func openCheckout(url: URL) async throws -> URL {

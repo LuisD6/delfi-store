@@ -93,7 +93,7 @@ struct UserProfile: Codable, Equatable {
     let role: String
 }
 
-struct UserAddress: Codable, Equatable {
+struct UserAddress: Codable, Hashable {
     let id: String?
     let firstName: String
     let lastName: String
