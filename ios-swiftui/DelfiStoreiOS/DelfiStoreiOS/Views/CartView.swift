@@ -35,7 +35,7 @@ struct CartView: View {
 
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text(item.title)
-                                            .font(.subheadline.semibold())
+                                            .font(.subheadline.weight(.semibold))
                                             .lineLimit(2)
                                         Text("Talla: \(DelfiFormat.sizeLabel(item.size)) · \(DelfiFormat.currency(item.price))")
                                             .font(.caption)

@@ -31,7 +31,7 @@ struct OrderDetailView: View {
 
                     if let infoMsg {
                         Text(infoMsg)
-                            .font(.subheadline.semibold())
+                            .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.green)
                             .padding(12)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -40,7 +40,7 @@ struct OrderDetailView: View {
 
                     if let errorMsg {
                         Text(errorMsg)
-                            .font(.subheadline.semibold())
+                            .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.red)
                             .padding(12)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -340,7 +340,7 @@ struct OrderDetailView: View {
                         .frame(width: 56, height: 56)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.title)
-                            .font(.subheadline.semibold())
+                            .font(.subheadline.weight(.semibold))
                             .lineLimit(2)
                         Text("\(item.quantity) × \(DelfiFormat.currency(item.price)) · \(DelfiFormat.sizeLabel(item.size))")
                             .font(.caption)

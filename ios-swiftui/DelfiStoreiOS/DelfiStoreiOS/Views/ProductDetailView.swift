@@ -147,7 +147,7 @@ struct ProductDetailView: View {
                     }
                 } label: {
                     Label("Preguntar por WhatsApp local", systemImage: "message.fill")
-                        .font(.subheadline.semibold())
+                        .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
                 }

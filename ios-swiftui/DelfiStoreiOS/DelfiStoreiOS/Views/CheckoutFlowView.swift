@@ -280,7 +280,7 @@ struct CheckoutFlowView: View {
                             .frame(width: 28)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(m.title)
-                                .font(.subheadline.semibold())
+                                .font(.subheadline.weight(.semibold))
                             Text(m.subtitle)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
