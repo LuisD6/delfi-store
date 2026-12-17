@@ -1,5 +1,19 @@
 # Bitácora entre herramientas
 
+## 17 de diciembre de 2026 Antigravity — Incremento 10 (App Nativa iOS 26 Liquid Glass `DelfiStoreiOS` + API Móvil `/api/mobile/*`)
+
+A solicitud del alumno (`"Ahora necesito que desarrolles la app para mi iphone nativo liquid glass, ya funciona todo pwd y web"`), se desarrolló e integró la aplicación nativa para iOS 26 en SwiftUI conectada a producción en `https://delfi-store-nine.vercel.app`:
+
+- **Backend REST móvil (`src/lib/mobile-auth.ts` + 12 handlers en `src/app/api/mobile/*`):** JWT `HS256` firmado con `NEXTAUTH_SECRET`, catálogo y detalle de productos con variantes/stock e imágenes absolutas, auth (`login`/`register`/`me`), direcciones locales de Tlapa con validación de coordenadas/referencias, cupones, órdenes atómicas con Kardex (`WEB_SALE_OUT`/`CANCEL_RESTORE`), simulador de tarjeta/3DS/SPEI y sesiones Stripe Test Mode con retorno por URL scheme `delfistore://payment-return`.
+- **Proyecto Xcode 26 (`ios-swiftui/DelfiStoreiOS/`):** 19 archivos `.swift` + `DelfiStoreiOS.xcodeproj` + `Assets.xcassets` (`AppIcon-1024.png` `1024×1024 RGB`) + `Info.plist` + `README_XCODE.md`, usando APIs nativas de iOS 26 Liquid Glass (`.glassEffect`, `GlassEffectContainer`, `.buttonStyle(.glass)`, `.buttonStyle(.glassProminent)`, `.tabBarMinimizeBehavior(.onScrollDown)` y `Tab(value: .search, role: .search)`), `MapKit` en Tlapa, `ASWebAuthenticationSession` para Stripe, `Keychain` y `ShareLink`.
+- **Verificaciones reales ejecutadas:**
+  - Local: `npm run lint` (`0`), `npx tsc --noEmit --incremental false` (`0`), `npm run build` (`0`), validación sintáctica Swift/AppIcon en 19 archivos (`0` errores).
+  - Producción Vercel (`dpl_91HR5ZNBX8hgeb98iNti86eU7AHY` `READY` en `https://delfi-store-nine.vercel.app`): pruebas en vivo sobre `/api/mobile/catalog` (`200`), `products/[slug]` (`200`), `me` sin auth (`401`), `register` (`201`), `login` (`200`), `me` con Bearer (`200`), `address` (`200`), `coupons/validate` (`200`), `orders` POST/GET (`201`/`200`), `stripe-session` (`200`, `44112` centavos exactos), `pay` rechazado (`402`) y `cancel` (`200`, `stockRestored: true`). Vercel Runtime Errors (`since: "1h"`): `0`.
+  - Limpieza en Supabase Cloud (`sjscprwgrxajtxnnvweo`): eliminados usuarios y órdenes temporales `ios.smoke.*` y restaurada la base al estado limpio (`orders: 9`, `products: 69`, `variants: 253`, `smoke_users: 0`, `bienvenido_used: 1`).
+- **Entrega portátil OneDrive `UNIDAD 6`:** Carpeta `DelfiStoreiOS/` y archivo comprimido `DelfiStoreiOS-Xcode26.zip` copiados a OneDrive `UNIDAD 6` (además de `output/ios/DelfiStoreiOS-Xcode26.zip` local).
+- **Nota / Bloqueo menor:** El entorno Windows actual no cuenta con Xcode/macOS para compilar binario `.ipa`; la compilación final y firma con Apple ID se realizan directo en **Xcode 26** en la MacBook del alumno en 5 pasos (`README_XCODE.md`). `git remote -v` sigue vacío en el equipo local.
+- **Siguiente paso:** Abrir `DelfiStoreiOS.xcodeproj` en Xcode 26 en la MacBook para ejecutar en el iPhone por cable y continuar con el cierre/subida a Moodle de Tema VI y recuperación Temas III–IV.
+
 ## 15 de diciembre de 2026 Antigravity — Incremento 9 (Kit Presencial 7:00 AM MacBook + 2 iPhones y Entregables Oficiales Tema VI: Act. 17–20)
 
 A solicitud del alumno antes de salir al ITSM a las 7:00 AM para demostrar pruebas reales en vivo (MacBook + 2 iPhones) y explicar punto por punto la lista oficial `CHEK_LISK.pdf` impresa al MTI. Raúl Cruz Romero:
