@@ -1,5 +1,12 @@
 # Bitácora entre herramientas
 
+## 18 de diciembre de 2026 Antigravity — Incremento 12 (Publicación privada en GitHub `LuisD6/delfi-store` + `README.md` + Act. 16 `Versión con repositorio`)
+
+- **Auditoría de seguridad previa al push:** Revisados `24` commits y `638` archivos únicos en el historial Git; `0` archivos `.env`, `0` respaldos SQL, `0` llaves o tokens reales. Las únicas coincidencias de patrón fueron marcadores de ejemplo en `.env.template` y menciones de prefijo (`whsec_...`, `sk_test_...`) en notas de continuidad.
+- **Cuenta GitHub verificada:** `LuisD6` (`JOSE LUIS CASAREZ ORTIZ`). Los repositorios previos (`PROYECTO-TIENDA`, `PROYECTO-TIENDA-FULL-STACK`) son proyectos distintos de 2024; se crea repositorio **privado** `LuisD6/delfi-store` (sin force push, sin tocar Vercel, sin invitar colaboradores ni cambiar visibilidad).
+- **Documentación actualizada:** `README.md` reescrito en español con descripción de Delfi Store, tabla de módulos para revisión del docente, pasos de arranque local con datos de prueba y enlaces separados para el repositorio GitHub y la demo `https://delfi-store-nine.vercel.app`.
+- **Actividad 16 (copia nueva sin sobrescribir originales):** Generación de `UNIDAD 5\Versión con repositorio\Casarez_JoseLuis_U5_Act_16.docx/.pdf` conservando portada, diagramas, capturas y contenido originales y añadiendo la sección `10. Repositorio y revisión del proyecto` con enlaces clicables reales. No se modificó Google Drive ni Moodle.
+
 ## 18 de diciembre de 2026 Antigravity — Incremento 11 (Auditoría Moodle en vivo + Entregables completos Tema III y Tema IV + Informe Maestro ChatGPT)
 
 A solicitud del alumno, se auditaron en solo lectura todas las pestañas de Moodle (`https://moodle.itsm-tlapa.edu.mx/course/view.php?id=2319`, *Verificación y validación ISIC 9°A*), se cotejó el estado real de entregas con OneDrive y se generaron los 6 entregables académicos faltantes de **Tema III** y **Tema IV**, además de actualizar el informe maestro para ChatGPT:

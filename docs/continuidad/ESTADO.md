@@ -1,6 +1,6 @@
 # Estado compartido de Delfi Store
 
-Actualizado el 18 de diciembre de 2026 por Antigravity tras completar el **Incremento 11 (Auditoría en vivo de Moodle + Documentación completa de recuperación Tema III y Tema IV: Act. 07, 08, 09, 10, 12, 13 + `Pruebas_Biblioteca.side` + Informe Maestro actualizado para ChatGPT)** sobre el sistema en producción **`https://delfi-store-nine.vercel.app`** (`dpl_91HR5ZNBX8hgeb98iNti86eU7AHY` `READY`, `0` runtime errors, Supabase Cloud `sjscprwgrxajtxnnvweo` limpio) y la app nativa **iOS 26 Liquid Glass `DelfiStoreiOS`** (`7013f26`, `265b586`, `0f07a1c`). Todos los entregables DOCX y PDF están en sus carpetas correspondientes de OneDrive (`UNIDAD 1` a `UNIDAD 6`). Este registro permite continuar desde la MacBook, Antigravity o relevar a ChatGPT / Codex sin perder avance.
+Actualizado el 18 de diciembre de 2026 por Antigravity tras preparar el **README en español y publicación del repositorio privado `https://github.com/LuisD6/delfi-store`** (Incremento 12 · Unidad 5 Actividad 16), sumado al **Incremento 11** (entregables Tema III y IV). Producción sigue intacta en **`https://delfi-store-nine.vercel.app`** (`dpl_91HR5ZNBX8hgeb98iNti86eU7AHY` `READY`, Supabase Cloud `sjscprwgrxajtxnnvweo`). Este registro permite continuar desde la MacBook, Antigravity o relevar a ChatGPT / Codex sin perder avance.
 
 ## Catálogo para la presentación
 
@@ -192,10 +192,13 @@ El 18 de diciembre de 2026 se auditaron en solo lectura todas las pestañas de M
   - `Casarez_JoseLuis_U4_Act_13.docx/.pdf` (`4` págs., `436,555` B PDF) + `Pruebas_Biblioteca.side` (`3,936` B): Estudio de caso Selenium IDE sobre `saucedemo.com` con diagrama vectorial limpio (cero páginas en blanco, resultados declarados honestamente como modelados / listos para `.side`).
 - **Informe Maestro actualizado para ChatGPT:** `INFORME_MAESTRO_CHATGPT_DELFI_STORE.md` (`12,534` B) copiado en la raíz de `2. Verificación y Validación (ISC-1205)` y dentro de `UNIDAD 6`.
 
+### Incremento 12 (Publicación privada en GitHub `LuisD6/delfi-store` + `README.md` + Act. 16 `Versión con repositorio`)
+El 18 de diciembre de 2026 se auditó el historial completo (`24` commits, `638` archivos únicos, cero secretos reales ni `.env` ni respaldos SQL en el historial; `.env.template` contiene solo marcadores de posición), se redactó `README.md` en español con mapa de módulos e instrucciones de arranque con datos de prueba, y se preparó la publicación en el repositorio privado **`https://github.com/LuisD6/delfi-store`** (rama `main`, sin force push ni cambios en Vercel), junto con la copia actualizada de `Casarez_JoseLuis_U5_Act_16` en `UNIDAD 5\Versión con repositorio\` (sin sobrescribir los originales ni modificar Google Drive o Moodle).
+
 ## Siguiente incremento concreto (Cierre de entregas ISC-1205)
 
-1. **Subir recuperación al Drive del docente (hoy viernes 18 dic 2026, 23:59):** Confirmar enlace del docente y subir los PDFs de `UNIDAD 2` (`Act_05`, `Act_06`), `UNIDAD 3` (`Act_07`, `Act_08`, `Act_09`), `UNIDAD 4` (`Act_10`, `Act_12`, `Act_13` + `.side`) y `UNIDAD 5` (`Act_15`, `Act_16`).
-2. **Subir Unidad 6 a Moodle (cierra sábado 19 dic 2026, 23:59):** Subir `Casarez_JoseLuis_U6_Act_17.pdf`, `Act_18.pdf`, `Act_19.pdf` y `Act_20.pdf` en `https://moodle.itsm-tlapa.edu.mx/course/view.php?id=2319`.
+1. **Conceder acceso al docente en GitHub (opcional cuando lo indique el alumno):** El repositorio `LuisD6/delfi-store` es privado; agregar al MTI. Raúl Cruz Romero como colaborador de lectura en *Settings → Collaborators* cuando se comparta su usuario/correo de GitHub.
+2. **Entregas pendientes (sin reemplazo automático):** Revisar `UNIDAD 5\Versión con repositorio\Casarez_JoseLuis_U5_Act_16.pdf` antes de sustituir manualmente en Google Drive o subir a Moodle; subir `UNIDAD 6` (`Act_17–20`) a Moodle antes del sábado 19 dic 2026 (23:59).
 
 ## Generación de documentos y revisión
 
