@@ -1,5 +1,18 @@
 # Bitácora entre herramientas
 
+## 18 de diciembre de 2026 Antigravity — Incremento 11 (Auditoría Moodle en vivo + Entregables completos Tema III y Tema IV + Informe Maestro ChatGPT)
+
+A solicitud del alumno, se auditaron en solo lectura todas las pestañas de Moodle (`https://moodle.itsm-tlapa.edu.mx/course/view.php?id=2319`, *Verificación y validación ISIC 9°A*), se cotejó el estado real de entregas con OneDrive y se generaron los 6 entregables académicos faltantes de **Tema III** y **Tema IV**, además de actualizar el informe maestro para ChatGPT:
+
+- **Fixes previos aplicados en Xcode 26 (`DelfiStoreiOS`, commits `7013f26`, `265b586`, `0f07a1c`):** clases `XCBuildConfiguration`/`XCConfigurationList` en `project.pbxproj`, `Info.plist` movido a raíz, `UserAddress: Hashable`, `UIWindow(windowScene:)` en `StripeWebAuth.swift` y `.weight(.semibold)` en 4 vistas SwiftUI (`DelfiStoreiOS-Xcode26.zip` `74,672` B en OneDrive `UNIDAD 6`).
+- **Generadores reproducibles creados:** `scripts/documentos/generar_u3_recuperacion.py` y `scripts/documentos/generar_u4_recuperacion.py` (reutilizando `unidad06_common.py`).
+- **Entregables exportados vía Word COM, auditados visualmente (`pypdfium2` + `read_file`) y sincronizados en OneDrive:**
+  - `UNIDAD 3`: `Casarez_JoseLuis_U3_Act_07.docx/.pdf` (`11` págs., `1,487,109` B), `Act_08.docx/.pdf` (`12` págs., `1,596,795` B, 17 pantallas completas sin recortes), `Act_09.docx/.pdf` (`4` págs., `256,825` B).
+  - `UNIDAD 4` (sin tocar `Act_11` ya calificada `16/20`): `Casarez_JoseLuis_U4_Act_10.docx/.pdf` (`8` págs., `1,192,781` B), `Act_12.docx/.pdf` (`4` págs., `351,932` B), `Act_13.docx/.pdf` (`4` págs., `436,555` B) + `Pruebas_Biblioteca.side` (`3,936` B).
+- **Correcciones visuales aplicadas tras inspección PNG:** eliminados dobles dos puntos `::` en viñetas/listas numeradas, reubicadas etiquetas `"Reejecuta caso afectado"` y `"SÍ · Cumple resultado esperado"` en `Act_10` Figura 6, eliminada página en blanco en `Act_13`, corregido salto de línea `\n` en cajas de `render_selenium_modeling_diagram()` y renumeración `7–9` de `Act_13`.
+- **Informe Maestro para ChatGPT:** `INFORME_MAESTRO_CHATGPT_DELFI_STORE.md` (`12,534` B) actualizado al 18 dic 2026 con Prompt Maestro incluido y copiado en raíz de `2. Verificación y Validación (ISC-1205)` y en `UNIDAD 6`.
+- **Siguiente paso:** Subir los PDFs de recuperación (`U2: Act_05/06`, `U3: Act_07/08/09`, `U4: Act_10/12/13 + .side`, `U5: Act_15/16`) al Drive del docente hoy viernes 18 dic (23:59) y subir `U6: Act_17–20` a Moodle antes del sábado 19 dic (23:59).
+
 ## 17 de diciembre de 2026 Antigravity — Incremento 10 (App Nativa iOS 26 Liquid Glass `DelfiStoreiOS` + API Móvil `/api/mobile/*`)
 
 A solicitud del alumno (`"Ahora necesito que desarrolles la app para mi iphone nativo liquid glass, ya funciona todo pwd y web"`), se desarrolló e integró la aplicación nativa para iOS 26 en SwiftUI conectada a producción en `https://delfi-store-nine.vercel.app`:
