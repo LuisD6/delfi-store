@@ -387,6 +387,13 @@ def build_act20(page_map: dict[str, int] | None = None) -> Path:
     )
 
     doc.add_heading("17.4 Instalación, compilación, respaldos y API REST clave", level=2)
+    c.add_callout(
+        doc,
+        "Manual Técnico integrado en el sistema y repositorio público",
+        "Este manual también está disponible directamente dentro de Delfi Store en "
+        "https://delfi-store-nine.vercel.app/manuales/tecnico (enlazado en Menú y Footer). "
+        "Código fuente público en https://github.com/LuisD6/delfi-store (rama main).",
+    )
     c.add_code_box(
         doc,
         "Comandos técnicos de despliegue, verificación, APK Android y respaldo PostgreSQL (PowerShell)",
@@ -415,6 +422,12 @@ def build_act20(page_map: dict[str, int] | None = None) -> Path:
     doc.add_page_break()
     doc.add_heading("18. Manual de Usuario (Cliente y Administrador)", level=1)
     doc.add_heading("18.1 Parte A · Guía para el Cliente (Web, iPhone PWA y Android APK)", level=2)
+    c.add_callout(
+        doc,
+        "Manual de Usuario integrado en el sistema",
+        "La versión interactiva e imprimible de esta guía se encuentra disponible dentro de la tienda en "
+        "https://delfi-store-nine.vercel.app/manuales/usuario (accesible desde el menú lateral y el pie de página).",
+    )
     c.add_numbered(
         doc,
         [

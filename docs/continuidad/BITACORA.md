@@ -1,5 +1,15 @@
 # Bitácora entre herramientas
 
+## 19 de diciembre de 2026 Antigravity — Incremento 13 (Manuales integrados en vivo + Entregables finales Tema VI `Act. 17–20`)
+
+A solicitud del alumno (subir toda la documentación de Unidad 6 incluyendo capturas del sistema, capturas de las mejoras agregadas e integración de Manual Técnico y Manual de Usuario dentro del sistema):
+
+- **Web en producción (`4d6176b` → Vercel `dpl_6rUue1mMNiqE5beNqFK5K82kBa5A` `READY`):** creadas rutas `/manuales`, `/manuales/usuario`, `/manuales/tecnico`, componente `PrintManualButton.tsx` y enlaces en `Footer.tsx` y `Sidebar.tsx`. Verificado local: `npm run lint` (`0`), `npx tsc --noEmit --incremental false` (`0`) y `npm run build` (`0`). Runtime logs Vercel: solo `ExperimentalWarning: localStorage` en SSR de `/`.
+- **Evidencias nuevas (`docs/evidencias/u6_final/`):** `01_manuales_hub_desktop.png`, `02_manual_usuario_desktop.png`, `03_manual_tecnico_desktop.png` y `04_manual_usuario_mobile.png` (`500×900`, `HTTP 200`, sin recortes).
+- **Copia pública `Act. 16`:** `UNIDAD 5\Versión pública\Casarez_JoseLuis_U5_Act_16.pdf` (`18` págs., `1,439,677` B, `14` enlaces `/URI` preservados, `0` menciones privadas) confirmando `https://github.com/LuisD6/delfi-store` público (`HTTP 200` sin sesión).
+- **Regeneración Unidad 6 (`output/unidad-06/` y `OneDrive → UNIDAD 6`, fecha 19 dic 2026):** `Act_17` (`10` págs.), `Act_18` (`5` págs.), `Act_19` (`10` págs., nueva Sección 3 con capturas reales de los manuales integrados + `CHEK_LISK.pdf` 50/50) y `Act_20` (`16` págs., índice cuadrado en 2.ª pasada).
+- **Siguiente paso:** Subir manualmente los 4 PDFs de `OneDrive → UNIDAD 6` a Moodle antes del sábado 19 dic 2026 (23:59). No se subió nada automáticamente a Moodle ni a Google Drive.
+
 ## 18 de diciembre de 2026 Antigravity — Incremento 12 (Publicación privada en GitHub `LuisD6/delfi-store` + `README.md` + Act. 16 `Versión con repositorio`)
 
 - **Auditoría de seguridad previa al push:** Revisados `24` commits y `638` archivos únicos en el historial Git; `0` archivos `.env`, `0` respaldos SQL, `0` llaves o tokens reales. Las únicas coincidencias de patrón fueron marcadores de ejemplo en `.env.template` y menciones de prefijo (`whsec_...`, `sk_test_...`) en notas de continuidad.

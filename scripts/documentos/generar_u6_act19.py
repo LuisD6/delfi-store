@@ -42,7 +42,10 @@ def build_act19() -> Path:
             ("Aplicación móvil Android (APK)", "output/apk/TiendaRopa-android.apk (3,670,480 bytes · Capacitor 6 · Drive institucional)"),
             ("Aplicación móvil iOS (PWA)", "manifest.webmanifest + Service Worker seguro + Apple Touch Icon + safe-area Dynamic Island"),
             ("Roles listos para demostración", "Admin Tienda Ortiz (admin@delfistore.com) · Cliente Comprador (juan@gmail.com)"),
-            ("Módulos activos al 100 %", "Catálogo 9 categorías, Mapa Tlapa OSM, 4 Pagos + Stripe Test + Simulador 3DS, Sync 2s, POS, Kardex, Cupones, RMA, CFDI 4.0 XML, Reportes CSV/Backup JSON y Legales"),
+            ("Repositorio público GitHub", "https://github.com/LuisD6/delfi-store (rama main · accesible sin iniciar sesión)"),
+            ("Manuales integrados en el sistema", "/manuales · /manuales/usuario · /manuales/tecnico (accesibles desde Menú y Footer)"),
+            ("App nativa iOS 26 (Liquid Glass)", "ios-swiftui/DelfiStoreiOS (SwiftUI + API REST móvil /api/mobile/*)"),
+            ("Módulos activos al 100 %", "Catálogo 9 categorías, Mapa Tlapa OSM, 4 Pagos + Stripe Test + Simulador 3DS, Sync 2s, POS, Kardex, Cupones, RMA, CFDI 4.0 XML, Reportes CSV/Backup JSON, Legales y Manuales integrados"),
         ],
         [2.05, 4.95],
         font_size=8.2,
@@ -96,9 +99,42 @@ def build_act19() -> Path:
         width_in=6.8,
     )
 
-    # 3. Lista de Cotejo Oficial CHEK_LISK.pdf (50 criterios)
+    # 3. Capturas de las mejoras y módulos nuevos agregados (Manuales integrados)
     doc.add_page_break()
-    doc.add_heading("3. Lista de Cotejo Oficial para Evaluar el Sistema (CHEK_LISK.pdf · 50 criterios)", level=1)
+    doc.add_heading("3. Capturas de mejoras y módulos nuevos agregados al sistema", level=1)
+    doc.add_paragraph(
+        "Atendiendo la observación del docente, se incorporaron el Manual de Usuario y el Manual Técnico "
+        "directamente dentro de la aplicación web en producción (enlaces disponibles en el menú lateral y en "
+        "el pie de página), con vista optimizada para escritorio, celular y botón de impresión / guardado PDF:"
+    )
+    c.add_figure(
+        doc,
+        "Mejora 1 · Centro de Manuales integrado (/manuales) en producción con accesos a Usuario, Técnico, GitHub y /api/health.",
+        "docs/evidencias/u6_final/01_manuales_hub_desktop.png",
+        width_in=6.6,
+        max_height_in=3.45,
+    )
+    c.add_figure(
+        doc,
+        "Mejora 2 · Manual de Usuario integrado (/manuales/usuario) en escritorio (1366×900) y vista móvil (500×900).",
+        c.make_strip([
+            "docs/evidencias/u6_final/02_manual_usuario_desktop.png",
+            "docs/evidencias/u6_final/04_manual_usuario_mobile.png",
+        ], target_height=460),
+        width_in=6.7,
+        max_height_in=3.45,
+    )
+    c.add_figure(
+        doc,
+        "Mejora 3 · Manual Técnico integrado (/manuales/tecnico) con arquitectura, 14 tablas, API REST, seguridad e instalación.",
+        "docs/evidencias/u6_final/03_manual_tecnico_desktop.png",
+        width_in=6.6,
+        max_height_in=3.45,
+    )
+
+    # 4. Lista de Cotejo Oficial CHEK_LISK.pdf (50 criterios)
+    doc.add_page_break()
+    doc.add_heading("4. Lista de Cotejo Oficial para Evaluar el Sistema (CHEK_LISK.pdf · 50 criterios)", level=1)
     doc.add_paragraph(
         "A continuación se documenta el cumplimiento verificable de cada uno de los 50 reactivos del instrumento oficial "
         "CHEK_LISK.pdf (Bloques A a F). La columna derecha queda habilitada para la verificación presencial del docente."

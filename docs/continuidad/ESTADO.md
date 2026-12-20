@@ -1,6 +1,6 @@
 # Estado compartido de Delfi Store
 
-Actualizado el 18 de diciembre de 2026 por Antigravity tras preparar el **README en español y publicación del repositorio privado `https://github.com/LuisD6/delfi-store`** (Incremento 12 · Unidad 5 Actividad 16), sumado al **Incremento 11** (entregables Tema III y IV). Producción sigue intacta en **`https://delfi-store-nine.vercel.app`** (`dpl_91HR5ZNBX8hgeb98iNti86eU7AHY` `READY`, Supabase Cloud `sjscprwgrxajtxnnvweo`). Este registro permite continuar desde la MacBook, Antigravity o relevar a ChatGPT / Codex sin perder avance.
+Actualizado el 19 de diciembre de 2026 por Antigravity tras completar el **Incremento 13 (Manual de Usuario y Manual Técnico integrados en Delfi Store + Regeneración de entregables finales Tema VI: Act. 17–20)** desplegado en vivo en **`https://delfi-store-nine.vercel.app`** (`dpl_6rUue1mMNiqE5beNqFK5K82kBa5A` `READY`, commit `4d6176b` desde el repositorio **público** `https://github.com/LuisD6/delfi-store`, confirmado `HTTP 200` sin iniciar sesión). Los 4 PDFs/DOCX finales de Unidad 6 quedaron sincronizados en `OneDrive → UNIDAD 6`. Este registro permite continuar desde la MacBook, Antigravity o relevar a ChatGPT / Codex sin perder avance.
 
 ## Catálogo para la presentación
 
@@ -195,10 +195,21 @@ El 18 de diciembre de 2026 se auditaron en solo lectura todas las pestañas de M
 ### Incremento 12 (Publicación privada en GitHub `LuisD6/delfi-store` + `README.md` + Act. 16 `Versión con repositorio`)
 El 18 de diciembre de 2026 se auditó el historial completo (`24` commits, `638` archivos únicos, cero secretos reales ni `.env` ni respaldos SQL en el historial; `.env.template` contiene solo marcadores de posición), se redactó `README.md` en español con mapa de módulos e instrucciones de arranque con datos de prueba, y se preparó la publicación en el repositorio privado **`https://github.com/LuisD6/delfi-store`** (rama `main`, sin force push ni cambios en Vercel), junto con la copia actualizada de `Casarez_JoseLuis_U5_Act_16` en `UNIDAD 5\Versión con repositorio\` (sin sobrescribir los originales ni modificar Google Drive o Moodle).
 
+### Incremento 13 (Manuales integrados en el sistema + Entregables finales Unidad 6 `Act. 17–20` — COMPLETADO)
+El 19 de diciembre de 2026, atendiendo la indicación del docente de integrar los manuales directamente en el sistema y documentar capturas del sistema y de las mejoras agregadas en la lista de cotejo:
+- **Rutas nuevas desplegadas en vivo (`4d6176b` → `dpl_6rUue1mMNiqE5beNqFK5K82kBa5A` `READY`):** `/manuales` (hub), `/manuales/usuario` (guía cliente y admin imprimible), `/manuales/tecnico` (arquitectura, 14 tablas, API, seguridad e instalación), componente `PrintManualButton.tsx` y accesos en `Footer.tsx` y `Sidebar.tsx`.
+- **Estado GitHub actualizado:** `https://github.com/LuisD6/delfi-store` pasó a **público** (confirmado `HTTP 200` sin sesión) y se generó copia pública de `Act. 16` en `UNIDAD 5\Versión pública\`.
+- **Capturas reales en producción (`docs/evidencias/u6_final/`):** `01_manuales_hub_desktop.png`, `02_manual_usuario_desktop.png`, `03_manual_tecnico_desktop.png` y `04_manual_usuario_mobile.png` (`500×900`, sin recortes), todas `HTTP 200`.
+- **Entregables Unidad 6 regenerados vía Word COM y sincronizados en `OneDrive → UNIDAD 6` (fecha 19 dic 2026):**
+  - `Casarez_JoseLuis_U6_Act_17.docx/.pdf` (`10` págs., `1,067,167` B PDF).
+  - `Casarez_JoseLuis_U6_Act_18.docx/.pdf` (`5` págs., `338,810` B PDF).
+  - `Casarez_JoseLuis_U6_Act_19.docx/.pdf` (`10` págs., `1,045,787` B PDF): incluye capturas completas del sistema + **Sección 3** con capturas reales de los manuales integrados + lista `CHEK_LISK.pdf` 50/50.
+  - `Casarez_JoseLuis_U6_Act_20.docx/.pdf` (`16` págs., `1,560,746` B PDF): 18 secciones con índice cuadrado en 2.ª pasada y enlaces a `/manuales/tecnico`, `/manuales/usuario` y GitHub público.
+
 ## Siguiente incremento concreto (Cierre de entregas ISC-1205)
 
-1. **Conceder acceso al docente en GitHub (opcional cuando lo indique el alumno):** El repositorio `LuisD6/delfi-store` es privado; agregar al MTI. Raúl Cruz Romero como colaborador de lectura en *Settings → Collaborators* cuando se comparta su usuario/correo de GitHub.
-2. **Entregas pendientes (sin reemplazo automático):** Revisar `UNIDAD 5\Versión con repositorio\Casarez_JoseLuis_U5_Act_16.pdf` antes de sustituir manualmente en Google Drive o subir a Moodle; subir `UNIDAD 6` (`Act_17–20`) a Moodle antes del sábado 19 dic 2026 (23:59).
+1. **Subir Unidad 6 a Moodle (cierra hoy sábado 19 dic 2026, 23:59):** Subir manualmente `Casarez_JoseLuis_U6_Act_17.pdf`, `Act_18.pdf`, `Act_19.pdf` y `Act_20.pdf` desde `OneDrive → UNIDAD 6` en `https://moodle.itsm-tlapa.edu.mx/course/view.php?id=2319`.
+2. **Validación final en Drive:** Decidir manualmente cuándo sustituir la copia de `Act_16` por `UNIDAD 5\Versión pública\Casarez_JoseLuis_U5_Act_16.pdf`.
 
 ## Generación de documentos y revisión
 

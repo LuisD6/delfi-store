@@ -40,7 +40,7 @@ COMMON_META = {
     "cliente": "Tienda Ortiz",
     "representante": "Zoila Ortiz",
     "lugar": "Tlapa de Comonfort, Guerrero",
-    "fecha": "15 de diciembre de 2026",
+    "fecha": "19 de diciembre de 2026",
     "prod_url": "https://delfi-store-nine.vercel.app",
     "apk_path": "output/apk/TiendaRopa-android.apk",
 }
@@ -245,13 +245,13 @@ CHEK_LISK_SECTIONS = [
         "F. DOCUMENTACIÓN Y MANTENIMIENTO",
         [
             ("6.1", "Cuenta con manual técnico.",
-             "Incluido completo en Sección 17 de Act. 20: arquitectura, esquema, variables de entorno, API, seguridad, APK y backups.",
-             "Abrir Casarez_JoseLuis_U6_Act_20.pdf en Sección 17 (Manual Técnico).",
-             "Casarez_JoseLuis_U6_Act_20.pdf · Sec. 17"),
+             "Integrado en vivo en el sistema (/manuales/tecnico) desde menú/pie y en Sección 17 de Act. 20: arquitectura, BD, API, seguridad, APK y backups.",
+             "Abrir https://delfi-store-nine.vercel.app/manuales/tecnico y Casarez_JoseLuis_U6_Act_20.pdf Sec. 17.",
+             "/manuales/tecnico · Act. 20 Sec. 17"),
             ("6.2", "Cuenta con manual de usuario.",
-             "Incluido completo en Sección 18 de Act. 20 con guías paso a paso para Cliente (Web/PWA/APK) y Admin Tienda Ortiz.",
-             "Abrir Casarez_JoseLuis_U6_Act_20.pdf en Sección 18 (Manual de Usuario).",
-             "Casarez_JoseLuis_U6_Act_20.pdf · Sec. 18"),
+             "Integrado en vivo en el sistema (/manuales/usuario) desde menú/pie y en Sección 18 de Act. 20 con guías para Cliente y Admin Tienda Ortiz.",
+             "Abrir https://delfi-store-nine.vercel.app/manuales/usuario y Casarez_JoseLuis_U6_Act_20.pdf Sec. 18.",
+             "/manuales/usuario · Act. 20 Sec. 18"),
             ("6.3", "Tiene documentados sus requerimientos funcionales.",
              "Documentados RF-01 a RF-14 con trazabilidad hacia módulos, casos de prueba y evidencias en Act. 17 y Act. 11/16.",
              "Mostrar tabla de requerimientos funcionales en Act. 17.",
@@ -347,7 +347,7 @@ def add_official_cover(
     doc_title_lines: Sequence[str] = ("Proyecto de Software", "Delfi Store"),
     unit_short: str = "UNIDAD VI",
     year_str: str = "2026",
-    date_str: str = "15 de diciembre de 2026",
+    date_str: str = "19 de diciembre de 2026",
 ) -> None:
     doc.sections[0].different_first_page_header_footer = True
     grid = doc.add_table(rows=5, cols=4)
