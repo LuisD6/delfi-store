@@ -7,7 +7,9 @@ import { useSession, signOut } from "next-auth/react";
 import { 
   IoAnalyticsOutline,
   IoBarcodeOutline,
-  IoCloseOutline, 
+  IoBookOutline,
+  IoCloseOutline,
+  IoCodeSlashOutline,
   IoDocumentTextOutline,
   IoLayersOutline,
   IoLogInOutline, 
@@ -168,6 +170,27 @@ export const Sidebar = () => {
             <span className="ml-3 text-xl">Salir de la cuenta</span>
           </button>
         )}
+
+        <div className="w-full h-px bg-gray-200 my-6" />
+        <div className="text-xs text-gray-400 font-bold uppercase tracking-wider mb-2">
+          Documentación y Manuales
+        </div>
+        <Link
+          href="/manuales/usuario"
+          onClick={closeMenu}
+          className="flex items-center mt-2 p-2 hover:bg-gray-100 rounded transition-all"
+        >
+          <IoBookOutline size={26} />
+          <span className="ml-3 text-lg">Manual de Usuario</span>
+        </Link>
+        <Link
+          href="/manuales/tecnico"
+          onClick={closeMenu}
+          className="flex items-center mt-2 p-2 hover:bg-gray-100 rounded transition-all"
+        >
+          <IoCodeSlashOutline size={26} />
+          <span className="ml-3 text-lg">Manual Técnico</span>
+        </Link>
 
         {/* Admin Separator and Options */}
         {isAdmin && (

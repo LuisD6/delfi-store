@@ -17,6 +17,14 @@ export const Footer = () => {
         </span>
       </Link>
 
+      <Link href="/manuales/usuario" className="hover:text-neutral-950 hover:underline">
+        Manual de Usuario
+      </Link>
+
+      <Link href="/manuales/tecnico" className="hover:text-neutral-950 hover:underline">
+        Manual Técnico
+      </Link>
+
       <Link href="/facturar" className="hover:text-neutral-950 hover:underline">
         Facturar CFDI 4.0
       </Link>
